@@ -9,7 +9,7 @@ Platform pemantauan dan prediksi kebakaran hutan global.
 | Model | Random Forest, XGBoost, DBSCAN di server. CNN, LSTM, Isolation Forest sebagai hasil Colab |
 | Database | SQLite di laptop. Supabase PostgreSQL dan PostGIS di produksi |
 
-Pengguna Windows cukup membaca `BACA_SAYA.txt`. Panduan produksi ada di `docs/DEPLOYMENT.md`.
+Pengguna Windows dapat langsung menjalankan `jalankan.bat` (atau `python jalankan.py`). Panduan deployment produksi tersedia di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Pengembangan
 
