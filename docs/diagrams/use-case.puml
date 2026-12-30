@@ -1,0 +1,64 @@
+@startuml
+!include theme.iuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam nodesep 14
+skinparam ranksep 70
+skinparam actor { 
+  BackgroundColor STEEL
+  BorderColor EDGE_STEEL
+  FontColor INK
+}
+skinparam rectangle { 
+  BackgroundColor GROUP
+  BorderColor LINE
+  FontColor INK
+  FontSize 16
+}
+skinparam usecase { 
+  BackgroundColor SKY
+  BorderColor EDGE_SKY
+  FontColor INK
+}
+skinparam usecase<<login>> { 
+  BackgroundColor TEAL
+  BorderColor EDGE_TEAL
+}
+hide stereotype
+actor "Public Viewer" as P
+actor "Analyst" as A
+actor "Administrator" as D
+rectangle "FireGuard Intelligence" {
+  usecase "View Dashboard" as U1
+  usecase "Monitor Fire Hotspots" as U2
+  usecase "View Fire Risk Prediction" as U3
+  usecase "Analyze Vegetation" as U4
+  usecase "View Satellite Imagery" as U5
+  usecase "Monitor System" as U6
+  usecase "Analyze Fire Clusters" as U7
+  usecase "Generate Reports" as U8
+  usecase "Manage Users" as U9
+  usecase "Manage Data Sources" as U10
+  usecase "Login" as L <<login>>
+}
+actor "External Data Provider" as X
+P -- U1
+P -- U2
+P -- U3
+P -- U4
+P -- U5
+P -- U6
+A -- U7
+A -- U8
+D -- U9
+D -- U10
+P <|-- A
+A <|-- D
+U7 ..> L : <<include>>
+U8 ..> L : <<include>>
+U9 ..> L : <<include>>
+U10 ..> L : <<include>>
+U2 -- X
+U5 -- X
+U10 -- X
+@enduml

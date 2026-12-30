@@ -1,0 +1,294 @@
+{
+ "proyek": "FireGuard Intelligence",
+ "dibuat": "2026-12-29T14:02:14+00:00",
+ "konfigurasi": {
+  "versi": "2.0.0",
+  "sensor": "VIIRS",
+  "mode": "standar",
+  "lingkup": "vegetasi_alami",
+  "seed": 42,
+  "n_sel": 600,
+  "n_kejadian_cnn": 400,
+  "firms_hari": 1,
+  "awal": "2015-01",
+  "target_prediksi": "2027-01",
+  "maks_jarak": 3,
+  "snpp_sampai": "2026-10",
+  "tumpang_mulai": "2023-03",
+  "latih_sampai": "2021-12",
+  "validasi_sampai": "2023-12",
+  "ukuran_sel": 0.5,
+  "lat_min": -56.0,
+  "lat_maks": 72.0,
+  "min_fraksi_vegetasi": 0.1,
+  "firemask_min": 8,
+  "conf_modis_min": 30,
+  "ambang_hotspot": 1,
+  "pekerja_ee": 8,
+  "pekerja_power": 4,
+  "pekerja_firms": 2,
+  "sel_per_permintaan": 50,
+  "sel_per_permintaan_pop": 10,
+  "hari_terkini": 2,
+  "sumber_terkini": [
+   "VIIRS_NOAA20_NRT",
+   "VIIRS_NOAA21_NRT"
+  ],
+  "cnn_tahun": [
+   2019,
+   2025
+  ],
+  "cnn_ukuran": 64,
+  "cnn_resolusi": 20,
+  "cnn_min_valid": 0.8,
+  "min_baris_latih": 3000,
+  "min_positif": 200,
+  "min_patch_per_kelas": 100,
+  "min_sekuens": 2000,
+  "jarak_bulan": 2
+ },
+ "akhir_data": {
+  "hotspot": "2026-11",
+  "fitur": "2026-11",
+  "suomi_npp": "2026-10",
+  "burned_area": "2026-09",
+  "vnp14": "2026-10",
+  "vj214": "2026-11",
+  "vnp13": "2026-10",
+  "vj213": "2026-12",
+  "vnp64": "2026-09",
+  "era5": "2026-11"
+ },
+ "bulan_prediksi": "2027-01",
+ "pustaka": {
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scikit_learn": "1.6.1",
+  "xgboost": "3.4.1",
+  "tensorflow": "2.22.0",
+  "earthengine": "1.7.57"
+ },
+ "atribusi": [
+  "NASA FIRMS, bagian dari NASA Earth Science Data and Information System",
+  "NASA POWER Project, NASA Langley Research Center",
+  "Contains modified Copernicus Climate Change Service Information 2026",
+  "Contains modified Copernicus Sentinel data 2019 sampai 2025",
+  "VIIRS VNP14A1, VJ214A1, VNP13A1, VJ213A1, VNP64A1, VJ164A1 dan MODIS MCD12Q1, NASA LP DAAC",
+  "WorldPop R2025A, University of Southampton, CC BY 4.0",
+  "Cloud Score+, Google, CC BY 4.0",
+  "Natural Earth"
+ ],
+ "berkas": [
+  {
+   "nama": "data/anomali.parquet",
+   "ukuran": 39676,
+   "sha256": "ceca8d5131b22c8aa161e25a7caac40997746e0c32bfbe6f42e3f977b8f50fe8"
+  },
+  {
+   "nama": "data/cnn_patch.npz",
+   "ukuran": 37193469,
+   "sha256": "fdab7a384c8b82286e47795d39cab0e7036d7e3b2b949e28383117cfbfcacc1d"
+  },
+  {
+   "nama": "data/cnn_patch_meta.csv",
+   "ukuran": 64502,
+   "sha256": "cccdba46d9ae5fac5137b30a24784ade02197282dbaf031eab1f72903c02d82f"
+  },
+  {
+   "nama": "data/dataset_model.parquet",
+   "ukuran": 16113837,
+   "sha256": "0df577e2907ca88129545252846a0dc9b2526633f16795d2d87753be27f5243f"
+  },
+  {
+   "nama": "data/hotspot_sampel_titik.parquet",
+   "ukuran": 24177744,
+   "sha256": "55b99a781479ffa16f55c066a432ed924f659cd06ebad0dda8ab480d977f6109"
+  },
+  {
+   "nama": "data/hotspot_terkini_klaster.parquet",
+   "ukuran": 2892526,
+   "sha256": "24eaa82a1269f675187d8a974757d18f904af1fb2cff0030253d0e0399d8b4ea"
+  },
+  {
+   "nama": "data/panel_fitur.parquet",
+   "ukuran": 18155863,
+   "sha256": "6df0b349985a42ac9b56b012042ad47ac9c2c4718892ba8ce48b8995ddaefd44"
+  },
+  {
+   "nama": "data/paparan_penduduk_wilayah.csv",
+   "ukuran": 479,
+   "sha256": "e62591b38dcbc2e956bf461fff843257fee99c6612eed8fd343a2439f58ae680"
+  },
+  {
+   "nama": "data/prediksi_uji.parquet",
+   "ukuran": 4986323,
+   "sha256": "e3d982025e5c8cd297f354e17160e6dc98bf86c08c503b33343dcd426c0d4724"
+  },
+  {
+   "nama": "data/registri_dataset.csv",
+   "ukuran": 2915,
+   "sha256": "0d5ff40bb85f004cc6c4c2de8bd87deb9e6bd02829cfb8c06c481fde1f570c19"
+  },
+  {
+   "nama": "data/risiko_terbaru.parquet",
+   "ukuran": 67382,
+   "sha256": "b341f75e16bdb28f32a0288a5f79f1f46370734013483f6bb57c1c4ae7d58f8b"
+  },
+  {
+   "nama": "data/sel_sampel.parquet",
+   "ukuran": 79119,
+   "sha256": "3c8a2c479563a4ccbcfb4c6ec4d20d8266f3fc56e5dd337af130648f656dadd3"
+  },
+  {
+   "nama": "data/tren_bulanan.csv",
+   "ukuran": 24353,
+   "sha256": "ffbf04ea7e04bec899d15cb7f240a028150180b2f481cafbd6e41b08b916a340"
+  },
+  {
+   "nama": "gambar/anomali_waktu.png",
+   "ukuran": 95103,
+   "sha256": "a75019f45bbbf7fc8147fb5c09fe227c48dd0fa6029d42e79b689f830f146d68"
+  },
+  {
+   "nama": "gambar/cnn_contoh.png",
+   "ukuran": 233453,
+   "sha256": "4ec90c4927ae01da7d0c169161c03f64f3736511d829e7de5c181560d60de4f2"
+  },
+  {
+   "nama": "gambar/eda_kelengkapan.png",
+   "ukuran": 78755,
+   "sha256": "c53b11ec749f7c11d1edc408296e9039a313eeeca988afa676bfcdd2ed0618e2"
+  },
+  {
+   "nama": "gambar/eda_korelasi.png",
+   "ukuran": 66251,
+   "sha256": "79861f224d35aecc18f233ab24c8bbc2b6be92d25da9c275b8ecc61973435a37"
+  },
+  {
+   "nama": "gambar/eda_musim.png",
+   "ukuran": 88981,
+   "sha256": "5da0e5a4bc7b38d80feed7ae3fc17878b10510efcfabf6208ba0a50ebbfeee1f"
+  },
+  {
+   "nama": "gambar/eda_tren_tahunan.png",
+   "ukuran": 134438,
+   "sha256": "f9f89db7047eb69341c4b1ffc08746d96ddf4e1457f7412d5c9d1dbcc9317da5"
+  },
+  {
+   "nama": "gambar/globe_3d.html",
+   "ukuran": 36865,
+   "sha256": "ebe20e9213e782de03093c6495ab56590321f546cdb25ca0839e46936de495af"
+  },
+  {
+   "nama": "gambar/hotspot_global_tahunan.html",
+   "ukuran": 2105439,
+   "sha256": "06897989f2730b6c2a58ba39ddc781186620fcc6789f7150d0492eac2aef27ad"
+  },
+  {
+   "nama": "gambar/lstm_tren.png",
+   "ukuran": 422664,
+   "sha256": "49ca8dc54a7b0b999390ac0d0d618f91eabd831f9465aca4aca5fb545227b1c6"
+  },
+  {
+   "nama": "gambar/paparan_wilayah.png",
+   "ukuran": 54179,
+   "sha256": "6520062870847acbe6c2f87c9d740d9c5e3e211dd392243a414065f0e79e847f"
+  },
+  {
+   "nama": "gambar/peta_2d.html",
+   "ukuran": 1832879,
+   "sha256": "65cbfb74aad3663db732cd3f3267937e27fcc9e03e4511855a9841dd270f1679"
+  },
+  {
+   "nama": "gambar/peta_statis.png",
+   "ukuran": 1013974,
+   "sha256": "02acee274858e45f2d571748a6fbabf05f56b6a253f9fb00fa34b4918860958a"
+  },
+  {
+   "nama": "gambar/rf_evaluasi.png",
+   "ukuran": 120298,
+   "sha256": "b0b99a55883e4167e7b0cf081d44947e9ce664ada3f41c4f52a020954f55ea19"
+  },
+  {
+   "nama": "gambar/sambungan_satelit.png",
+   "ukuran": 255070,
+   "sha256": "519658fa8fa030fee3fa669f2b095bd26d563abc9fab2c784fac7e3b4cd6feed"
+  },
+  {
+   "nama": "gambar/tren_bulanan.html",
+   "ukuran": 46467,
+   "sha256": "77e8dcf712961c632a6da226a4f4fc82f876b6e541d46946e4715c0e36d92ffe"
+  },
+  {
+   "nama": "gambar/xgb_evaluasi.png",
+   "ukuran": 167951,
+   "sha256": "3e88e6b75f6373e9b6631f330199c70782fbc97285e793a247257c37d125b68b"
+  },
+  {
+   "nama": "geo/globe.json",
+   "ukuran": 85358,
+   "sha256": "5f14f9c68c6dba3c1381975126f9be653b85b2b5d46e68b9c56bae5b1e9765f8"
+  },
+  {
+   "nama": "geo/klaster_hotspot.geojson",
+   "ukuran": 187043,
+   "sha256": "774b9bbcf847861fffe34c9db44b09e3229f843da114a582c91e8af9acd418ee"
+  },
+  {
+   "nama": "geo/risiko_terbaru.geojson",
+   "ukuran": 432491,
+   "sha256": "73f0008ccd3d45928b2b5f59941d50f4748d5c7cd46ae52a20dce60f54ea6222"
+  },
+  {
+   "nama": "metrik/evaluasi.json",
+   "ukuran": 6507,
+   "sha256": "28a7e96457ff5e9bfa907439558eca2d7e1479123681373f7a736d3cc3c3694e"
+  },
+  {
+   "nama": "metrik/kualitas_data.csv",
+   "ukuran": 605,
+   "sha256": "c1411f8b98822c479415649e458d9fe398295a737a5adc1521dd129bcf7a9424"
+  },
+  {
+   "nama": "metrik/log_akuisisi.csv",
+   "ukuran": 228,
+   "sha256": "31bd1c062071a762f3780b720a6d651694248a12bc97db61024b7961887b42f0"
+  },
+  {
+   "nama": "metrik/ringkasan_evaluasi.csv",
+   "ukuran": 1025,
+   "sha256": "6b453bdf908601aea5d09ca7c9349769c84f14fd94521a4e522424f729246787"
+  },
+  {
+   "nama": "model/cnn_area_terbakar.keras",
+   "ukuran": 1207645,
+   "sha256": "c0934e8309bd0f7671f84eb6611772645e7a9332f2032a3fd7a780c6a7120ef7"
+  },
+  {
+   "nama": "model/iforest_anomali.joblib",
+   "ukuran": 690146,
+   "sha256": "b0663000dd812b6a743350c8c7a8ca220b9e8b820deaceea85684ae9a42d3f32"
+  },
+  {
+   "nama": "model/lstm_tren.keras",
+   "ukuran": 189079,
+   "sha256": "751e5ee9b59d033b5dd81391d657fd39b8198839db4c30270646af8b5d315253"
+  },
+  {
+   "nama": "model/rf_risiko.joblib",
+   "ukuran": 7928403,
+   "sha256": "4bfe357a21d047efd0839418775285f68a1bdf6cc61ab8423a3c70f4106cf021"
+  },
+  {
+   "nama": "model/skema.json",
+   "ukuran": 2252,
+   "sha256": "803c09aa98d2d131dc9035b579f31bff106baf284d5fe4919135d2ab7512010f"
+  },
+  {
+   "nama": "model/xgb_tingkat_risiko.json",
+   "ukuran": 477986,
+   "sha256": "75434e7cfcbc0a37ca481e1abe305405cbcd075facbdae2f2b38f4a34aa59de4"
+  }
+ ]
+}

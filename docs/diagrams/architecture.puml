@@ -1,0 +1,90 @@
+@startuml
+!include theme.iuml
+skinparam componentStyle rectangle
+skinparam packageTitleAlignment left
+skinparam rectangleTitleAlignment left
+skinparam nodesep 44
+skinparam ranksep 62
+skinparam rectangle { 
+  FontColor INK
+  FontSize 15
+}
+skinparam component { 
+  FontColor INK
+  BorderColor LINE
+  BackgroundColor BG
+}
+skinparam database { 
+  FontColor INK
+  BorderColor EDGE_INDIGO
+  BackgroundColor BG
+}
+hide stereotype
+skinparam rectangle<<client>> { 
+  BackgroundColor STEEL
+  BorderColor EDGE_STEEL
+}
+skinparam rectangle<<infra>> { 
+  BackgroundColor NODE
+  BorderColor LINE
+}
+skinparam rectangle<<api>> { 
+  BackgroundColor SKY
+  BorderColor EDGE_SKY
+}
+skinparam rectangle<<ai>> { 
+  BackgroundColor TEAL
+  BorderColor EDGE_TEAL
+}
+skinparam rectangle<<data>> { 
+  BackgroundColor INDIGO
+  BorderColor EDGE_INDIGO
+}
+skinparam rectangle<<ext>> { 
+  BackgroundColor AMBER
+  BorderColor EDGE_AMBER
+}
+rectangle "1. Client layer (browser)" as CL <<client>> {
+  component "React, Tailwind CSS\nInterface and charts" as UI
+  component "MapLibre, Three.js\n2D map and 3D globe" as MAP
+}
+rectangle "5. Infrastructure layer (AWS EC2, Docker)" as INF <<infra>> {
+  component "Nginx\nHTTPS on port 443" as NG
+}
+rectangle "2. API layer (FastAPI on EC2, Docker)" as API <<api>> {
+  component "REST API\n/api/v1" as REST
+  component "WebSocket\n/ws" as WS
+  component "Ingestion job\nhourly" as JOB
+}
+rectangle "3. AI processing layer" as AI <<ai>> {
+  component "Runs on request\nRandom Forest, XGBoost, DBSCAN" as ON
+  component "Runs in Colab, results stored\nCNN, LSTM, Isolation Forest" as OFF
+}
+rectangle "4. Database layer (Supabase)" as DB <<data>> {
+  database "PostgreSQL\nwith PostGIS" as PG
+  database "Storage\nreport files" as ST
+  component "Auth\naccounts and tokens" as AU
+}
+rectangle "6. External data layer" as EX <<ext>> {
+  component "NASA FIRMS\nVIIRS detections" as F
+  component "NASA GIBS\nsatellite images" as G
+  component "NASA POWER\nweather" as PW
+  component "Satellite datasets\nMODIS, Sentinel-2" as SAT
+  component "Environmental datasets\nERA5-Land, WorldPop" as ENV
+}
+UI -[EDGE_STEEL,thickness=2]-> NG :  HTTPS
+MAP -[hidden]- NG
+NG -[EDGE_SKY,thickness=2]-> REST :  REST
+NG <-[EDGE_RED,dashed,thickness=2]-> WS :  WebSocket
+REST -[LINE]-> ON :  function call
+REST -[EDGE_INDIGO,thickness=2]-> PG :  SQL
+JOB -[EDGE_INDIGO,thickness=2]-> PG :  SQL
+REST -[EDGE_STEEL,thickness=2]-> ST :  HTTPS
+UI -[EDGE_STEEL,thickness=2]-> AU :  HTTPS
+OFF -[EDGE_INDIGO,thickness=2]-> PG :  SQL, on first start
+F -[EDGE_TEAL,dashed,thickness=2]-> JOB :  ingestion
+PW -[EDGE_TEAL,dashed,thickness=2]-> OFF :  ingestion
+SAT -[EDGE_TEAL,dashed,thickness=2]-> OFF :  ingestion
+ENV -[EDGE_TEAL,dashed,thickness=2]-> OFF :  ingestion
+G -[EDGE_STEEL,thickness=2]-> MAP :  HTTPS tiles
+@enduml

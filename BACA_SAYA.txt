@@ -1,0 +1,78 @@
+FIREGUARD INTELLIGENCE
+
+MENJALANKAN DI LAPTOP WINDOWS
+1. Ekstrak ZIP ini ke folder biasa, misalnya D:\FireGuard. Jangan jalankan dari dalam ZIP.
+2. Pasang Python 3.13 dari python.org bila belum ada. Centang "Add python.exe to PATH".
+3. Klik dua kali jalankan.bat. Pemasangan pertama butuh internet dan beberapa menit.
+4. Browser terbuka sendiri. Aplikasi bisa langsung dipakai tanpa login.
+5. Tutup jendela hitam untuk mematikan server.
+
+MENJALANKAN TANPA JALANKAN.BAT
+1. Buka folder FireGuard_Platform di File Explorer.
+2. Klik kolom alamat di atas, ketik cmd, lalu tekan Enter.
+3. Ketik tiga baris ini satu per satu. Dua baris pertama cukup sekali saja.
+
+   py -3.13 -m venv .venv
+   .venv\Scripts\python -m pip install -r backend\requirements.txt -r backend\requirements-ml.txt
+   .venv\Scripts\python jalankan.py
+
+4. Lain kali cukup ketik baris ketiga.
+5. Tekan Ctrl+C untuk mematikan server.
+Di Mac atau Linux, ganti py -3.13 dengan python3 dan .venv\Scripts\python dengan .venv/bin/python, lalu tulis garis miring /.
+
+PINDAH DARI VERSI SEBELUMNYA
+Salin backend/.env dan folder backend/storage dari folder lama ke folder baru.
+MAP_KEY, kata sandi, akun, dan laporan lama tetap terpakai.
+
+Node.js tidak diperlukan. Tampilan yang sudah jadi ada di frontend/dist.
+
+MENGAKTIFKAN DATA FIRMS TERBARU
+1. Buka backend/.env dengan Notepad.
+2. Tempel MAP_KEY setelah FIRMS_MAP_KEY=
+3. Jalankan ulang jalankan.bat. Unduhan berjalan tiap 60 menit.
+Tanpa MAP_KEY, aplikasi memakai hotspot 27 dan 28 Desember 2026 dari Colab.
+
+LOGIN DAN UNDUHAN SEDANG DIMATIKAN
+Halaman Reports, tombol Export, unduhan diagram, dan semua fitur admin disembunyikan dan ditutup di server.
+Untuk menyalakan lagi, tulis dua baris ini di backend/.env lalu jalankan ulang:
+
+   ACCOUNTS_ENABLED=true
+   DOWNLOADS_ENABLED=true
+
+Email dan kata sandi admin kemudian tampil di jendela hitam.
+
+SIAPA BOLEH APA BILA LOGIN DINYALAKAN
+Tanpa akun  : melihat semua halaman analisis.
+Analyst     : ditambah menjalankan model, clustering, dan membuat laporan.
+Admin       : ditambah mengelola akun, sumber data, dan unduhan FIRMS.
+
+MEMPERBARUI DATA DARI COLAB
+1. Unduh fireguard_ekspor.zip dari notebook, lalu taruh di folder ini atau biarkan di Downloads.
+2. Tutup jendela server.
+3. Klik dua kali perbarui_data.bat. Tanpa bat: .venv\Scripts\python perbarui_data.py
+4. Jalankan server seperti biasa.
+Data lama tersimpan di folder cadangan. Akun tambahan dan laporan lama dimulai dari awal.
+Notebook MODIS dan notebook VIIRS sama-sama bisa dipakai. Label di aplikasi menyesuaikan sendiri.
+Langkah ini untuk database di laptop. Database Supabase perlu dikosongkan dan diisi ulang terpisah.
+
+ANGKA YANG SERING DITANYAKAN
+Brightness 367 K muncul berulang karena sensor VIIRS jenuh pada suhu itu.
+"Not assessed" berarti titik api berada di luar 600 sel sampel.
+Prediksi 24 jam, 3 hari, dan 7 hari kosong karena model dilatih dengan data bulanan.
+EVI kosong karena notebook hanya mengekspor NDVI.
+Data sources online menghitung sumber yang bisa dihubungi dari laptop atau server saat itu.
+
+WARNA DAN TEMA
+Tema gelap menjadi bawaan. Ganti lewat ikon bulan di kanan atas.
+Semua warna dasar ada di frontend/src/index.css.
+
+ISI FOLDER
+frontend   React, TypeScript, Tailwind, MapLibre, Three.js
+backend    FastAPI, model, data, dan 17 uji otomatis
+supabase   Skema PostgreSQL, PostGIS, dan aturan RLS
+infra      Nginx, HTTPS, dan skrip EC2
+docs       Panduan deployment, sumber enam diagram, dan pembuat relief peta
+
+KREDIT
+NASA FIRMS, NASA GIBS, NASA POWER, MODIS, ERA5-Land, WorldPop, Natural Earth.
+Tekstur bumi: Solar System Scope, CC BY 4.0.

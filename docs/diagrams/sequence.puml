@@ -1,0 +1,68 @@
+@startuml
+!include theme.iuml
+hide footbox
+skinparam sequence { 
+  ParticipantBorderColor LINE
+  LifeLineBorderColor LINE
+  LifeLineBackgroundColor NODE
+  ParticipantPadding 14
+  ParticipantFontColor INK
+  ActorFontColor INK
+  ActorBackgroundColor STEEL
+  ActorBorderColor EDGE_STEEL
+  GroupBackgroundColor AMBER
+  GroupBorderColor EDGE_AMBER
+  GroupHeaderFontColor INK
+  GroupFontColor INK
+  DividerBackgroundColor NODE
+  BoxFontColor INK
+}
+skinparam databaseBackgroundColor INDIGO
+skinparam databaseBorderColor EDGE_INDIGO
+actor "User" as U
+participant "React Frontend" as F STEEL
+participant "FastAPI Backend" as B SKY
+database "Supabase Database" as D
+participant "AI Prediction\nService" as M TEAL
+participant "Response" as R NODE
+U -> F : select geographic region
+activate F
+F -> B : POST /api/v1/predictions
+activate B
+B -> B : check role, region and horizon
+B -> D : SELECT latest environmental_data
+activate D
+D --> B : stored features
+deactivate D
+alt data not available
+  B -> D : INSERT prediction_logs (no_data)
+  B -> R : 409, no model inputs
+  R --> F : error message
+  F --> U : show "No model inputs are stored"
+else data available
+  B -> M : features of the region
+  activate M
+  M -> M : fill missing values, order features
+  M -> M : run Random Forest and XGBoost
+  alt model fails
+    M --> B : error
+    B -> D : INSERT prediction_logs (failed)
+    B -> R : 503, service not available
+    R --> F : error message
+    F --> U : keep latest stored forecast
+  else prediction successful
+    M --> B : score, density, risk level, factors
+    deactivate M
+    B -> D : INSERT fire_predictions, prediction_logs
+    activate D
+    D --> B : prediction id
+    deactivate D
+    B -> R : 200, prediction result
+    deactivate B
+    R --> F : JSON
+    F -> F : update map and charts
+    F --> U : show risk level and factors
+  end
+end
+deactivate F
+@enduml

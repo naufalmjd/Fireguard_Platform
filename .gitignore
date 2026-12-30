@@ -1,0 +1,31 @@
+# Secrets & environment files (keep *.env.example)
+.env
+.env.*
+!.env.example
+**/.env
+!**/.env.example
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Local SQLite database & generated reports
+backend/storage/*.db
+backend/storage/*.db-shm
+backend/storage/*.db-wal
+backend/storage/reports/
+*.sqlite
+*.sqlite3
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,187 @@
+{
+ "method": "Permutation importance, drop in ROC-AUC",
+ "rows": 6000,
+ "repeats": 8,
+ "values": [
+  {
+   "feature": "ld",
+   "mean": 0.001435,
+   "std": 0.000365
+  },
+  {
+   "feature": "ld_lag1",
+   "mean": 0.00018,
+   "std": 4.2e-05
+  },
+  {
+   "feature": "ld_lag2",
+   "mean": 0.000133,
+   "std": 4e-05
+  },
+  {
+   "feature": "ld_target_tahun_lalu",
+   "mean": 0.001635,
+   "std": 0.000304
+  },
+  {
+   "feature": "ld_rata12",
+   "mean": 0.011616,
+   "std": 0.000852
+  },
+  {
+   "feature": "klim_ld_target",
+   "mean": 0.022346,
+   "std": 0.001464
+  },
+  {
+   "feature": "klim_p_target",
+   "mean": 0.022173,
+   "std": 0.001349
+  },
+  {
+   "feature": "bakar12_lag3",
+   "mean": 0.000399,
+   "std": 0.000208
+  },
+  {
+   "feature": "suhu",
+   "mean": 0.000551,
+   "std": 0.000218
+  },
+  {
+   "feature": "titikembun",
+   "mean": 0.000123,
+   "std": 0.000137
+  },
+  {
+   "feature": "hujan",
+   "mean": 0.000645,
+   "std": 0.000134
+  },
+  {
+   "feature": "lengastanah",
+   "mean": 0.000123,
+   "std": 0.000138
+  },
+  {
+   "feature": "p_suhumaks",
+   "mean": 0.001048,
+   "std": 0.000287
+  },
+  {
+   "feature": "p_rh",
+   "mean": 0.000113,
+   "std": 9.6e-05
+  },
+  {
+   "feature": "p_angin",
+   "mean": 0.000364,
+   "std": 0.000121
+  },
+  {
+   "feature": "p_vpd",
+   "mean": 0.000484,
+   "std": 0.000103
+  },
+  {
+   "feature": "p_harikering",
+   "mean": 6.6e-05,
+   "std": 7.3e-05
+  },
+  {
+   "feature": "p_deretkering",
+   "mean": 8.4e-05,
+   "std": 0.000119
+  },
+  {
+   "feature": "hujan3",
+   "mean": 0.00027,
+   "std": 0.000103
+  },
+  {
+   "feature": "hujan12",
+   "mean": 0.001013,
+   "std": 0.000216
+  },
+  {
+   "feature": "ndvi",
+   "mean": 0.001089,
+   "std": 0.000281
+  },
+  {
+   "feature": "d_ndvi",
+   "mean": 0.000794,
+   "std": 0.00028
+  },
+  {
+   "feature": "anom_suhu",
+   "mean": 3.5e-05,
+   "std": 7.9e-05
+  },
+  {
+   "feature": "anom_lengastanah",
+   "mean": 0.000265,
+   "std": 0.000118
+  },
+  {
+   "feature": "anom_ndvi",
+   "mean": 0.000268,
+   "std": 0.000129
+  },
+  {
+   "feature": "anom_p_vpd",
+   "mean": 0.000118,
+   "std": 6e-05
+  },
+  {
+   "feature": "anom_p_hujan",
+   "mean": 0.000112,
+   "std": 7.3e-05
+  },
+  {
+   "feature": "anom_p_angin",
+   "mean": 2.2e-05,
+   "std": 6.2e-05
+  },
+  {
+   "feature": "fraksi_veg",
+   "mean": 0.000185,
+   "std": 0.000133
+  },
+  {
+   "feature": "fraksi_hutan",
+   "mean": 0.000418,
+   "std": 9e-05
+  },
+  {
+   "feature": "elevasi",
+   "mean": 2.2e-05,
+   "std": 6.2e-05
+  },
+  {
+   "feature": "lereng",
+   "mean": 0.000205,
+   "std": 8.1e-05
+  },
+  {
+   "feature": "log_pop",
+   "mean": 0.000966,
+   "std": 0.000319
+  },
+  {
+   "feature": "abs_lat",
+   "mean": 0.004119,
+   "std": 0.000829
+  },
+  {
+   "feature": "sin_target",
+   "mean": 0.000104,
+   "std": 8e-05
+  },
+  {
+   "feature": "cos_target",
+   "mean": 0.001074,
+   "std": 0.000154
+  }
+ ]
+}

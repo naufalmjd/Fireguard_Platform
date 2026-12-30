@@ -1,0 +1,38 @@
+@startuml
+!include theme.iuml
+skinparam activity { 
+  BackgroundColor SKY
+  BorderColor EDGE_SKY
+  FontColor INK
+  DiamondBackgroundColor AMBER
+  DiamondBorderColor EDGE_AMBER
+  DiamondFontColor INK
+  StartColor INK
+  EndColor INK
+  BarColor INK
+}
+skinparam conditionStyle diamond
+skinparam conditionEndStyle diamond
+start
+:Select region;
+:Retrieve environmental data;
+:Validate data;
+if () then ([data valid])
+  :Preprocess data;
+  :Generate features;
+  TEAL:Run AI models;
+  if () then ([models succeed])
+    TEAL:Evaluate prediction;
+    TEAL:Classify risk;
+    INDIGO:Save result;
+  else ([models fail])
+    RED:Write error log;
+    :Load latest stored forecast;
+  endif
+  :Display visualization;
+else ([data missing])
+  RED:Write log;
+  RED:Show missing data message;
+endif
+stop
+@enduml

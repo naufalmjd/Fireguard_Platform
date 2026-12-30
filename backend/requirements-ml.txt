@@ -1,0 +1,4 @@
+# Inference and clustering. scikit-learn must match the version used in Colab.
+scikit-learn==1.6.1
+xgboost>=2.1
+joblib>=1.4

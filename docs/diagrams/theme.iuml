@@ -1,0 +1,56 @@
+' Shared colours. build.py defines DARK for the dark version.
+!ifdef DARK
+!define BG #121B2E
+!define INK #F0F4FA
+!define SOFT #9DACC4
+!define LINE #7C8CA8
+!define NODE #1D2B44
+!define GROUP #0E1627
+!define SKY #16404A
+!define EDGE_SKY #43C6C8
+!define TEAL #17402F
+!define EDGE_TEAL #5CC295
+!define AMBER #47341C
+!define EDGE_AMBER #E99A45
+!define STEEL #2A3B5A
+!define EDGE_STEEL #C3CDDD
+!define INDIGO #2F2760
+!define EDGE_INDIGO #A78BFA
+!define RED #4E2230
+!define EDGE_RED #F98080
+!else
+!define BG #FFFEFC
+!define INK #18243A
+!define SOFT #55617A
+!define LINE #6B7488
+!define NODE #EDEAE3
+!define GROUP #F6F4EF
+!define SKY #DDF0F0
+!define EDGE_SKY #0F6B70
+!define TEAL #E0F1E8
+!define EDGE_TEAL #1F7352
+!define AMBER #FBEBD6
+!define EDGE_AMBER #94500F
+!define STEEL #E3E7EE
+!define EDGE_STEEL #3B4B68
+!define INDIGO #ECE6FE
+!define EDGE_INDIGO #6D3FE0
+!define RED #FDE2E2
+!define EDGE_RED #B42323
+!endif
+skinparam {
+  backgroundColor BG
+  defaultFontName Inter
+  defaultFontSize 14
+  defaultFontColor INK
+  shadowing false
+  roundCorner 8
+  ArrowColor LINE
+  ArrowFontColor INK
+  ArrowFontSize 13
+  ArrowThickness 1.4
+  noteBackgroundColor AMBER
+  noteBorderColor EDGE_AMBER
+  noteFontColor INK
+  noteFontSize 13
+}

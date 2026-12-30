@@ -1,0 +1,41 @@
+# Production stack for one EC2 instance. Start it with: infra/scripts/deploy.sh
+name: fireguard
+
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    expose: ["8000"]            # reachable only inside the Docker network
+    volumes: ["storage:/srv/backend/storage"]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+
+  web:
+    build: { context: ., dockerfile: infra/nginx/Dockerfile }
+    environment: { DOMAIN: "${DOMAIN:?Set DOMAIN in infra/.env}" }
+    ports: ["80:80", "443:443"]
+    volumes:
+      - certificates:/etc/letsencrypt:ro
+      - challenge:/var/www/certbot:ro
+    depends_on: { backend: { condition: service_healthy } }
+    restart: unless-stopped
+    logging: *logs
+
+  certbot:
+    image: certbot/certbot
+    volumes:
+      - certificates:/etc/letsencrypt
+      - challenge:/var/www/certbot
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+    restart: unless-stopped
+    logging: *logs
+
+volumes:
+  storage:
+  certificates:
+  challenge:

@@ -1,0 +1,26 @@
+flowchart TB
+  start([Start]) --> src[/External data sources/]
+  src --> ing[Data ingestion]
+  ing --> val[Data validation]
+  val --> d1{Data valid?}
+  d1 -- No --> rej[Reject rows and write log] --> fin
+  d1 -- Yes --> pre[Data preprocessing]
+  pre --> feat[Feature engineering]
+  feat --> d2{Model available?}
+  d2 -- No --> last[Use latest stored forecast]
+  d2 -- Yes --> ai[AI and ML processing]
+  ai --> cls[Prediction and classification]
+  cls --> d3{Prediction successful?}
+  d3 -- No --> err[Write error log] --> last
+  d3 -- Yes --> store[(Store results)]
+  store --> api[API delivery]
+  last --> api
+  api --> dash[/Dashboard visualization/]
+  dash --> fin([End])
+  class start,fin term
+  class src,dash io
+  class ing,val,pre,feat,api proc
+  class ai,cls ai
+  class d1,d2,d3 dec
+  class rej,err,last bad
+  class store db

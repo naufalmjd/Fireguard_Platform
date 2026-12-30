@@ -1,0 +1,273 @@
+{
+ "metrik": {
+  "sambungan_satelit": {
+   "faktor_api": 0.7036181449891863,
+   "ndvi_miring": 0.9645836047527038,
+   "ndvi_geser": 0.014095561728293182,
+   "bulan": 42,
+   "sampai": "9999-12",
+   "korelasi_api": 0.9520809379504811,
+   "beda_log_rata": 0.16015329308259416,
+   "sepakat_ada_api": 0.9067460317460317,
+   "korelasi_ndvi": 0.9954439366482634,
+   "beda_ndvi_rata": 0.01197343885760129
+  },
+  "pemeriksaan_silang": {
+   "suhu_era5_vs_power": 0.994,
+   "hujan_era5_vs_power": 0.896,
+   "hotspot_vs_burned_area": 0.625
+  },
+  "random_forest": {
+   "target": "ada hotspot 2 bulan ke depan",
+   "parameter": {
+    "min_samples_leaf": 30,
+    "max_features": 0.4,
+    "auc_validasi": 0.9349624109884158
+   },
+   "uji": {
+    "accuracy": 0.8814141414141414,
+    "precision": 0.7464247598719317,
+    "recall": 0.7509126046811252,
+    "f1": 0.7486619567544422,
+    "roc_auc": 0.9310914425983848,
+    "brier": 0.0826415401175756,
+    "ambang": 0.3999999999999999,
+    "n": 19800,
+    "laju_positif": 0.2352020202020202
+   },
+   "selang95_roc_auc": [
+    0.9236,
+    0.9378
+   ],
+   "pembanding_klimatologi": {
+    "accuracy": 0.8716666666666667,
+    "precision": 0.7095879556259905,
+    "recall": 0.769164698303629,
+    "f1": 0.738176197836167,
+    "roc_auc": 0.9178698256635819,
+    "brier": 0.08691068113089367,
+    "ambang": 0.37999999999999995,
+    "n": 19800,
+    "laju_positif": 0.2352020202020202
+   },
+   "pembanding_persistensi": {
+    "accuracy": 0.8109139784946237,
+    "precision": 0.5925672594619243,
+    "recall": 0.6003696003696004,
+    "f1": 0.5964429145152037,
+    "roc_auc": 0.7375753124123946,
+    "brier": 0.18908602150537634,
+    "ambang": 0.5,
+    "n": 18600,
+    "laju_positif": 0.23274193548387095
+   },
+   "roc_auc_blok_baru": [
+    0.9139,
+    0.9276,
+    0.9408,
+    0.9196
+   ]
+  },
+  "xgboost": {
+   "target": "log1p hotspot per 1000 km2 vegetasi, 2 bulan ke depan",
+   "parameter": {
+    "max_depth": 6,
+    "pohon": 79,
+    "rmse_validasi": 0.4969148518147049
+   },
+   "uji": {
+    "mae": 0.2475919159733686,
+    "rmse": 0.47083714101669033,
+    "r2": 0.7064270458990718,
+    "n": 19800
+   },
+   "selang95_rmse": [
+    0.4486,
+    0.4943
+   ],
+   "pembanding_klimatologi": {
+    "mae": 0.22958765220857935,
+    "rmse": 0.48276756796479764,
+    "r2": 0.6913610103479677,
+    "n": 19800
+   },
+   "pembanding_persistensi": {
+    "mae": 0.38235761457573664,
+    "rmse": 0.8759635711035618,
+    "r2": -0.06105835800379045,
+    "n": 18600
+   },
+   "batas_level_log1p": [
+    1.1792777662821137,
+    2.5554517914769574,
+    4.095383878233938
+   ],
+   "level": {
+    "accuracy": 0.9170202020202021,
+    "f1_macro": 0.6337583037645709,
+    "recall_per_level": {
+     "Rendah": 0.9798,
+     "Sedang": 0.4401,
+     "Tinggi": 0.4552,
+     "Ekstrem": 0.4344
+    },
+    "accuracy_klimatologi": 0.9135858585858586
+   }
+  },
+  "uji_pergantian_satelit": {
+   "baris": 18600,
+   "roc_auc_suomi_npp": 0.9302925504281182,
+   "roc_auc_noaa21": 0.9311589181704503,
+   "f1_suomi_npp": 0.7503114030121164,
+   "f1_noaa21": 0.7527650541838901,
+   "rmse_suomi_npp": 0.47634717475689214,
+   "rmse_noaa21": 0.4765302399768214,
+   "tingkat_risiko_sama": 0.9911290322580645
+  },
+  "lstm": {
+   "target": "log1p hotspot per 1000 km2 vegetasi, 2 bulan ke depan",
+   "langkah": 12,
+   "epoch": 28,
+   "uji_per_sel": {
+    "mae": 0.21980709767762227,
+    "rmse": 0.4674051547813477,
+    "r2": 0.7106912222713563,
+    "n": 19800
+   },
+   "uji_tren_wilayah": {
+    "mae": 0.0730949870181361,
+    "rmse": 0.13081701109059524,
+    "r2": 0.8905567320709353,
+    "n": 264
+   },
+   "pembanding_klimatologi_sel": {
+    "mae": 0.22958765220857935,
+    "rmse": 0.48276756796479764,
+    "r2": 0.6913610103479677,
+    "n": 19800
+   },
+   "pembanding_klimatologi_wilayah": {
+    "mae": 0.08057266285801537,
+    "rmse": 0.1393383671234615,
+    "r2": 0.8758341854916785,
+    "n": 264
+   },
+   "pembanding_persistensi_wilayah": {
+    "mae": 0.20042078294853138,
+    "rmse": 0.3086328071774187,
+    "r2": 0.329006665452511,
+    "n": 248
+   }
+  },
+  "cnn": {
+   "target": "area terbakar pada patch Sentinel-2, label lemah VNP64A1",
+   "patch": {
+    "latih": 566,
+    "validasi": 76,
+    "uji": 132
+   },
+   "uji": {
+    "accuracy": 0.7803030303030303,
+    "precision": 0.8461538461538461,
+    "recall": 0.676923076923077,
+    "f1": 0.7521367521367521,
+    "roc_auc": 0.8987370838117107,
+    "brier": 0.14665579331772732,
+    "ambang": 0.4499999999999999,
+    "n": 132,
+    "laju_positif": 0.49242424242424243
+   },
+   "pembanding_logistik_nbr": {
+    "accuracy": 0.7121212121212122,
+    "precision": 0.9090909090909091,
+    "recall": 0.46153846153846156,
+    "f1": 0.6122448979591837,
+    "roc_auc": 0.8300803673938002,
+    "brier": 0.17440251282792868,
+    "ambang": 0.72,
+    "n": 132,
+    "laju_positif": 0.49242424242424243
+   }
+  },
+  "dbscan": {
+   "eps_km": 5,
+   "min_samples": 10,
+   "klaster": 2210,
+   "noise": 0.5044395670175088,
+   "porsi_terbesar": 0.007798340566335778,
+   "silhouette": 0.6338711047396388,
+   "syarat_terpenuhi": true
+  },
+  "isolation_forest": {
+   "jumlah_anomali_setelah_latih": 263,
+   "porsi": 0.008915556459541,
+   "rerata_persen_terbakar_anomali": 3.287532996521022,
+   "rerata_persen_terbakar_normal": 0.1708888671784647,
+   "catatan": "Tanpa label. Accuracy, Precision, Recall, F1, dan ROC-AUC tidak dihitung."
+  },
+  "perbandingan_dengan_pembanding": {
+   "random_forest": {
+    "ukuran": "selisih ROC-AUC",
+    "selisih": 0.013221616934802949,
+    "selang95": [
+     0.0102,
+     0.016
+    ],
+    "putusan": "lebih baik"
+   },
+   "xgboost": {
+    "ukuran": "penurunan RMSE",
+    "selisih": 0.011930426948107309,
+    "selang95": [
+     0.0063,
+     0.0179
+    ],
+    "putusan": "lebih baik"
+   },
+   "lstm": {
+    "ukuran": "penurunan RMSE",
+    "selisih": 0.015362413183449941,
+    "selang95": [
+     0.0085,
+     0.0228
+    ],
+    "putusan": "lebih baik"
+   },
+   "cnn": {
+    "ukuran": "selisih ROC-AUC",
+    "selisih": 0.06865671641791049,
+    "selang95": [
+     0.0201,
+     0.1258
+    ],
+    "putusan": "lebih baik"
+   }
+  }
+ },
+ "status_model": {
+  "random_forest": {
+   "layak": true,
+   "alasan": "Syarat terpenuhi"
+  },
+  "xgboost": {
+   "layak": true,
+   "alasan": "Syarat terpenuhi"
+  },
+  "lstm": {
+   "layak": true,
+   "alasan": "Syarat terpenuhi"
+  },
+  "isolation_forest": {
+   "layak": true,
+   "alasan": "Syarat terpenuhi"
+  },
+  "cnn": {
+   "layak": true,
+   "alasan": "Syarat terpenuhi"
+  },
+  "dbscan": {
+   "layak": true,
+   "alasan": "Syarat terpenuhi"
+  }
+ }
+}

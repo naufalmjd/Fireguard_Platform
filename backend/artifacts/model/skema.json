@@ -1,0 +1,121 @@
+{
+ "fitur_tabular": [
+  "ld",
+  "ld_lag1",
+  "ld_lag2",
+  "ld_target_tahun_lalu",
+  "ld_rata12",
+  "klim_ld_target",
+  "klim_p_target",
+  "bakar12_lag3",
+  "suhu",
+  "titikembun",
+  "hujan",
+  "lengastanah",
+  "p_suhumaks",
+  "p_rh",
+  "p_angin",
+  "p_vpd",
+  "p_harikering",
+  "p_deretkering",
+  "hujan3",
+  "hujan12",
+  "ndvi",
+  "d_ndvi",
+  "anom_suhu",
+  "anom_lengastanah",
+  "anom_ndvi",
+  "anom_p_vpd",
+  "anom_p_hujan",
+  "anom_p_angin",
+  "fraksi_veg",
+  "fraksi_hutan",
+  "elevasi",
+  "lereng",
+  "log_pop",
+  "abs_lat",
+  "sin_target",
+  "cos_target"
+ ],
+ "fitur_lstm": [
+  "ld",
+  "p_suhumaks",
+  "p_vpd",
+  "p_hujan",
+  "lengastanah",
+  "ndvi",
+  "p_angin",
+  "klim_ld_target",
+  "sin_target",
+  "cos_target",
+  "fraksi_hutan",
+  "abs_lat"
+ ],
+ "langkah_lstm": 12,
+ "skala_lstm": {
+  "rata": {
+   "ld": 0.38374509837592247,
+   "p_suhumaks": 17.73093400585611,
+   "p_vpd": 1.0278912349530391,
+   "p_hujan": 76.17309345238095,
+   "lengastanah": 0.288451534310568,
+   "ndvi": 0.49479903725657265,
+   "p_angin": 2.1212764771525343,
+   "klim_ld_target": 0.3891377124427634,
+   "sin_target": -5.709718412357948e-18,
+   "cos_target": -4.603019905271284e-17,
+   "fraksi_hutan": 0.3050342187406923,
+   "abs_lat": 34.87
+  },
+  "simpang": {
+   "ld": 0.9025679930996747,
+   "p_suhumaks": 16.041486265329,
+   "p_vpd": 1.2047427799148276,
+   "p_hujan": 92.50574871365698,
+   "lengastanah": 0.12685012556533035,
+   "ndvi": 0.24858663605719558,
+   "p_angin": 1.3612643942624614,
+   "klim_ld_target": 0.8460215065631388,
+   "sin_target": 0.7071137962391644,
+   "cos_target": 0.7071137962391644,
+   "fraksi_hutan": 0.376897884636021,
+   "abs_lat": 20.613301467373685
+  }
+ },
+ "level": [
+  "Rendah",
+  "Sedang",
+  "Tinggi",
+  "Ekstrem"
+ ],
+ "batas_level_log1p": [
+  1.1792777662821137,
+  2.5554517914769574,
+  4.095383878233938
+ ],
+ "jarak_bulan": 2,
+ "sensor": "VIIRS",
+ "ambang_rf": 0.3999999999999999,
+ "fitur_isolation_forest": [
+  "ld",
+  "anom_hotspot",
+  "anom_suhu",
+  "anom_p_vpd",
+  "anom_lengastanah",
+  "anom_p_hujan",
+  "anom_ndvi"
+ ],
+ "cnn": {
+  "pita": [
+   "B3",
+   "B4",
+   "B8",
+   "B11",
+   "B12"
+  ],
+  "ukuran": 64,
+  "resolusi_m": 20,
+  "masukan": "reflektansi 0 sampai 1,5 (nilai DN dibagi 10000)",
+  "ambang": 0.4499999999999999
+ }
+}
