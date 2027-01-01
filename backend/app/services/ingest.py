@@ -81,17 +81,25 @@ def latest_levels(db) -> dict[int, int]:
 
 
 def refresh_clusters(db) -> int:
-    """Clusters the two most recent days with the parameters selected in the notebook."""
+    """Clusters the two most recent days with the parameters selected in the notebook.
+
+    Only rows whose cluster changes are written, in batches. Rewriting the whole table in one
+    statement gets slower as detections accumulate and ends in a database statement timeout.
+    """
     par = db.scalar(select(AiModel.evaluation).where(AiModel.code == "dbscan")) or dict(eps_km=5, min_samples=10)
     last = db.scalar(select(func.max(Hotspot.acq_date)))
     start = last - timedelta(days=1)
-    q = db.execute(select(Hotspot.id, Hotspot.latitude, Hotspot.longitude).where(Hotspot.acq_date >= start)).all()
+    q = db.execute(select(Hotspot.id, Hotspot.latitude, Hotspot.longitude, Hotspot.cluster_id).where(Hotspot.acq_date >= start).order_by(Hotspot.id)).all()
     a = np.array([(x[1], x[2]) for x in q], dtype=float)
     lab = predict.cluster(a[:, 0], a[:, 1], par["eps_km"], par["min_samples"])
-    db.execute(update(Hotspot).values(cluster_id=None))
-    keep = [dict(id=x[0], cluster_id=int(c)) for x, c in zip(q, lab) if c >= 0]
-    for i in range(0, len(keep), 5000):
-        db.execute(update(Hotspot), keep[i:i + 5000])
+    old = db.scalars(select(Hotspot.id).where(Hotspot.acq_date < start, Hotspot.cluster_id.is_not(None))).all()
+    change = [dict(id=i, cluster_id=None) for i in old]
+    for x, c in zip(q, lab):
+        new = int(c) if c >= 0 else None
+        if new != x[3]:
+            change.append(dict(id=x[0], cluster_id=new))
+    for i in range(0, len(change), 5000):
+        db.execute(update(Hotspot), change[i:i + 5000])
     return int(lab.max() + 1) if len(lab) else 0
 
 
