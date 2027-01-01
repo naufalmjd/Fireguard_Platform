@@ -1,8 +1,9 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Info } from "lucide-react";
-import { lazy, Suspense, useCallback, useMemo } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { axisX, axisY, Chart, legend, Spark, yearLabel, type Palette } from "@/components/charts/chart";
 import { Load, PageHeader, Panel, Risk, RiskDot, Skeleton } from "@/components/common";
+import { Select } from "@/components/ui/controls";
 import { Tip } from "@/components/ui/overlay";
 import { useBoundaries, useCells, useForecast, useHistory, useOverview, useRegions, useStats } from "@/hooks/queries";
 import { day, month, number, percent, period, position, RISK, stamp } from "@/lib/format";
@@ -83,7 +84,8 @@ function KpiCard({ k, featured }: { k: Kpi; featured?: boolean }) {
 
 export default function Overview() {
   const o = useOverview(), { range, focus } = useUi(), go = useNavigate(), regions = useRegions().data, world = useBoundaries();
-  const { t } = useT();
+  const { t, lang } = useT();
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const f = useMemo(() => ({ date_from: range.from, date_to: range.to }), [range]);
   const stats = useStats(f), history = useHistory(), cells = useCells(), forecast = useForecast();
   const rows = useMemo(() => inRange(history.data?.rows ?? [], range), [history.data, range]);
@@ -106,10 +108,25 @@ export default function Overview() {
       series: [{ type: "bar", data: c.map((x) => x.count), barWidth: "62%", itemStyle: { color: p.fire, borderRadius: [0, 4, 4, 0] }, label: { show: true, position: "right", color: p.subtle, fontSize: 12, formatter: (x: { value: number }) => number(x.value) } }] };
   }, [stats.data]);
 
+  const compareMonths = useMemo(() => {
+    const all = history.data?.rows.filter((r) => r.fire_density != null) ?? [];
+    const seen = [...new Set(all.map((r) => r.period.slice(5, 7)))].sort();
+    const loc = lang === "id" ? "id-ID" : "en-GB";
+    return seen.map((m) => ({
+      value: m,
+      label: new Date(Date.UTC(2026, Number(m) - 1, 1)).toLocaleDateString(loc, { month: "long", timeZone: "UTC" }),
+    }));
+  }, [history.data, lang]);
+
   const compare = useMemo(() => {
-    const all = history.data?.rows.filter((r) => r.fire_density != null) ?? [], last = all.at(-1);
-    return last ? { name: month(last.period), rows: all.filter((r) => r.period.slice(5, 7) === last.period.slice(5, 7)) } : null;
-  }, [history.data]);
+    const all = history.data?.rows.filter((r) => r.fire_density != null) ?? [];
+    const last = all.at(-1);
+    if (!last) return null;
+    const code = selectedMonth && compareMonths.some((m) => m.value === selectedMonth) ? selectedMonth : last.period.slice(5, 7);
+    const matches = all.filter((r) => r.period.slice(5, 7) === code);
+    const name = compareMonths.find((m) => m.value === code)?.label ?? month(last.period);
+    return { code, name, rows: matches };
+  }, [history.data, selectedMonth, compareMonths]);
 
   const historical = useCallback((p: Palette) => {
     const r = compare?.rows ?? [], past = r.slice(0, -1), mean = past.reduce((a, x) => a + x.fire_density!, 0) / (past.length || 1);
@@ -255,7 +272,22 @@ export default function Overview() {
             )}
           </Load>
         </Panel>
-        <Panel title={compare ? `${compare.name} — ${t("Historical comparison")}` : t("Historical comparison")} note={t("Fire pixels per 1,000 km² of vegetation, same month")} className="lg:col-span-6">
+        <Panel
+          title={compare ? `${compare.name} — ${t("Historical comparison")}` : t("Historical comparison")}
+          note={t("Fire pixels per 1,000 km² of vegetation, same month")}
+          className="lg:col-span-6"
+          action={
+            compareMonths.length > 1 && (
+              <Select
+                className="h-9 w-36"
+                label={t("Month")}
+                value={compare?.code ?? null}
+                onChange={setSelectedMonth}
+                options={compareMonths}
+              />
+            )
+          }
+        >
           <Load q={history} kind="chart" height={310}>
             {() => <Chart option={historical} height={310} label={t("Historical comparison")} />}
           </Load>

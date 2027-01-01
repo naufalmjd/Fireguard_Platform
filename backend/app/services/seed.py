@@ -60,7 +60,33 @@ def _rows(df: pd.DataFrame) -> list[dict]:
     return df.to_dict("records")
 
 
+def _pg_val(v):
+    if v is None:
+        return None
+    if hasattr(v, "item"):
+        v = v.item()
+    if isinstance(v, dict):
+        return json.dumps(v)
+    if isinstance(v, float) and not math.isfinite(v):
+        return None
+    return v
+
+
 def _bulk(db: Session, model, rows: list[dict], size: int = 5000) -> None:
+    if not rows:
+        return
+    if db.bind.dialect.name == "postgresql":
+        db.flush()
+        cols = list(rows[0].keys())
+        col_sql = ", ".join(cols)
+        tbl = model.__tablename__
+        raw = db.connection().connection.driver_connection
+        with raw.cursor() as cur:
+            with cur.copy(f"COPY public.{tbl} ({col_sql}) FROM STDIN") as copy:
+                for r in rows:
+                    copy.write_row(tuple(_pg_val(r[c]) for c in cols))
+        log.info("Seeded %s rows into %s (COPY)", f"{len(rows):,}", tbl)
+        return
     for i in range(0, len(rows), size):
         db.execute(insert(model), rows[i:i + size])
 

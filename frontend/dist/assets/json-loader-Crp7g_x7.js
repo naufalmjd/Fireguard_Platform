@@ -1,1 +1,0 @@
-export{yt as JSONLoader}from"./fire-map-S2Ud5-pb.js";

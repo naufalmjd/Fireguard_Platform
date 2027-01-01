@@ -21,6 +21,7 @@ const PRODUCTS: Product[] = [
 ];
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const shift = (s: string, days: number) => iso(new Date(Date.parse(s) + days * 864e5));
+const today = iso(new Date());
 const yesterday = iso(new Date(Date.now() - 36 * 3600e3));
 type Side = { product: string; date: string };
 type Tile = "loading" | "ready" | "error";
@@ -120,12 +121,16 @@ export default function Imagery() {
   const world = useBoundaries().data, clusters = useClusters().data;
   const go = (lat: number, lon: number, zoom = 7) => right.map.current?.flyTo({ center: [lon, lat], zoom, animate: !reduceMotion });
   const products = useMemo(() => PRODUCTS.map((p) => ({ value: p.id, label: p.name })), []);
-  const fix = (s: Side): Side => { const p = PRODUCTS.find((x) => x.id === s.product)!; return { ...s, date: s.date < p.from ? p.from : s.date > yesterday ? yesterday : s.date }; };
+  const fix = (s: Side): Side => { const p = PRODUCTS.find((x) => x.id === s.product)!; return { ...s, date: s.date < p.from ? p.from : s.date > today ? today : s.date }; };
   function drag(e: React.PointerEvent) { const r = wrap.current!.getBoundingClientRect(); setSplit(Math.max(2, Math.min(98, (100 * (e.clientX - r.left)) / r.width))); }
   const controls = (title: string, s: Side, set: (s: Side) => void, id: string) => (
     <div className="grid gap-3"><p className="font-semibold">{t(title)}</p>
       <div><Label>{t("Image type")}</Label><Select label={t("Image type")} value={s.product} onChange={(v) => set(fix({ ...s, product: v! }))} options={products} /></div>
-      <div><Label htmlFor={id}>{t("Date")}</Label><Input id={id} type="date" min={PRODUCTS.find((p) => p.id === s.product)!.from} max={yesterday} value={s.date} onChange={(e) => e.target.value && set(fix({ ...s, date: e.target.value }))} /></div></div>
+      <div>
+        <Label htmlFor={id}>{t("Date")}</Label>
+        <Input id={id} type="date" min={PRODUCTS.find((p) => p.id === s.product)!.from} max={today} value={s.date} onChange={(e) => e.target.value && set(fix({ ...s, date: e.target.value }))} />
+        {s.date > yesterday && <p className="mt-1 text-xs text-warning-text">{t("Today's imagery may still be processing on NASA GIBS, so some areas can look blank.")}</p>}
+      </div></div>
   );
   const meta = (s: Side, tile: Tile) => { const p = PRODUCTS.find((x) => x.id === s.product)!; return <Facts items={[[t("Satellite"), p.satellite], ["Sensor", p.sensor], [t("Acquisition date"), day(s.date)], [t("Resolution"), p.resolution], [t("Show"), p.use], ["Geographic coverage", "Global, daily. Gaps between passes stay dark."], ["Centre", <span className="code">{position(view.lat, view.lon)}</span>], ["View", <span className="code">{view.box}</span>], [t("Processing status"), tile === "ready" ? <Status value="online" /> : tile === "loading" ? t("Loading tiles...") : <span className="text-danger-text">{t("Some tiles failed")}</span>]]} />; };
   return (

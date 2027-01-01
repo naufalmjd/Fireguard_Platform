@@ -16,59 +16,60 @@ from app.services import ingest, predict
 started = datetime.now(timezone.utc)
 
 
-def _timed(fn) -> dict:
+def _timed(fn, include_details: bool = False) -> dict:
     t = time.perf_counter()
     try:
         r = fn() or {}
         return dict(status=r.pop("status", "online"), latency_ms=round(1000 * (time.perf_counter() - t), 1), **r)
     except Exception as e:
-        return dict(status="offline", latency_ms=None, detail=str(e)[:200])
+        return dict(status="offline", latency_ms=None, detail=str(e)[:200] if include_details else "Check failed")
 
 
-def database() -> dict:
+def database(include_details: bool = False) -> dict:
     def f():
         with SessionLocal() as db:
             db.execute(text("select 1"))
             n = db.scalar(select(func.count()).select_from(Hotspot))
             out = dict(detail=f"{settings().database_label}, {n:,} detections stored")
-            if db.bind.dialect.name == "postgresql":
+            if include_details and db.bind.dialect.name == "postgresql":
                 out["detail"] += f", PostGIS {db.scalar(text('select extensions.postgis_lib_version()'))}"
             return out
-    return _timed(f)
+    return _timed(f, include_details)
 
 
-def supabase() -> dict:
+def supabase(include_details: bool = False) -> dict:
     s = settings()
     if not s.supabase_url:
-        return dict(status="not_configured", latency_ms=None, detail="SUPABASE_URL is empty")
+        return dict(status="not_configured", latency_ms=None, detail="Not configured" if not include_details else "SUPABASE_URL is empty")
 
     def f():
         r = httpx.get(f"{s.supabase_url}/auth/v1/health", headers={"apikey": s.supabase_anon_key}, timeout=6)
         r.raise_for_status()
         return dict(detail="Auth service answered")
-    return _timed(f)
+    return _timed(f, include_details)
 
 
-_inference_cache: tuple[float, dict] | None = None
+_inference_cache: tuple[float, dict, dict] | None = None
 
 
-def inference() -> dict:
+def inference(include_details: bool = False) -> dict:
     global _inference_cache
     now = time.monotonic()
     if _inference_cache and now - _inference_cache[0] < 120:
-        return _inference_cache[1]
+        return _inference_cache[1] if include_details else _inference_cache[2]
 
     def f():
         predict.self_test()
         return dict(detail="Random Forest and XGBoost completed a test prediction")
 
-    res = _timed(f)
-    _inference_cache = (now, res)
-    return res
+    full = _timed(f, include_details=True)
+    public = full if full["status"] == "online" else dict(status=full["status"], latency_ms=None, detail="Check failed")
+    _inference_cache = (now, full, public)
+    return full if include_details else public
 
 
 @lru_cache(maxsize=1)
-def ec2() -> dict:
+def _ec2_raw() -> dict:
     """Reads instance metadata (IMDSv2). Outside EC2 the address does not answer."""
     base = "http://169.254.169.254/latest"
     try:
@@ -84,22 +85,36 @@ def ec2() -> dict:
         return dict(status="not_configured", latency_ms=None, detail="This server does not run on EC2")
 
 
-def ingestion() -> dict:
+def ec2(include_details: bool = False) -> dict:
+    res = _ec2_raw()
+    if include_details or res["status"] != "online":
+        return res
+    return dict(status="online", latency_ms=None, detail="Running on AWS EC2")
+
+
+def ingestion(include_details: bool = False) -> dict:
     s = settings()
     if not s.firms_map_key:
-        return dict(status="not_configured", latency_ms=None, detail="FIRMS_MAP_KEY is empty. Stored detections come from the Colab export.")
+        return dict(status="not_configured", latency_ms=None, detail="FIRMS_MAP_KEY is empty. Stored detections come from the Colab export." if include_details else "Not configured")
     st = ingest.state
     if st["running"]:
         return dict(status="running", latency_ms=None, detail="Fetching detections")
     if st["last_error"]:
-        return dict(status="degraded", latency_ms=None, detail=st["last_error"])
+        return dict(status="degraded", latency_ms=None, detail=st["last_error"] if include_details else "Last run failed")
     return dict(status="online" if st["last_run"] else "waiting", latency_ms=None, detail=f"Last run {st['last_run']:%Y-%m-%d %H:%M} UTC" if st["last_run"] else "No run since the server started")
 
 
-def services() -> list[dict]:
-    jobs = [("api", "Backend API", lambda: dict(status="online", latency_ms=None, detail=f"Running since {started:%Y-%m-%d %H:%M} UTC")), ("database", "Database", database),
-            ("supabase", "Supabase", supabase), ("ec2", "AWS EC2 instance", ec2), ("inference", "AI inference", inference), ("ingestion", "Data ingestion", ingestion),
-            ("websocket", "WebSocket", lambda: dict(status="online", latency_ms=None, detail=f"{len(hub.clients)} connected"))]
+def services(include_details: bool = False) -> list[dict]:
+    api_detail = f"Running since {started:%Y-%m-%d %H:%M} UTC" if include_details else "Service responding"
+    jobs = [
+        ("api", "Backend API", lambda: dict(status="online", latency_ms=None, detail=api_detail)),
+        ("database", "Database", lambda: database(include_details)),
+        ("supabase", "Supabase", lambda: supabase(include_details)),
+        ("ec2", "AWS EC2 instance", lambda: ec2(include_details)),
+        ("inference", "AI inference", lambda: inference(include_details)),
+        ("ingestion", "Data ingestion", lambda: ingestion(include_details)),
+        ("websocket", "WebSocket", lambda: dict(status="online", latency_ms=None, detail=f"{len(hub.clients)} connected")),
+    ]
     with ThreadPoolExecutor(len(jobs)) as ex:
         return [dict(code=c, name=n, **r) for (c, n, _), r in zip(jobs, ex.map(lambda j: j[2](), jobs))]
 

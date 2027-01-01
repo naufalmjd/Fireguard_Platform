@@ -291,6 +291,7 @@ const ID: Record<string, string> = {
   "Processing status": "Status pemrosesan",
   "Loading tiles...": "Memuat ubin citra...",
   "Some tiles failed": "Sebagian ubin gagal dimuat",
+  "Today's imagery may still be processing on NASA GIBS, so some areas can look blank.": "Citra hari ini mungkin masih diproses NASA GIBS, sehingga sebagian area bisa tampak kosong.",
 
   // Fire Risk Prediction Page
   "Cells above low risk": "Sel di atas risiko rendah",

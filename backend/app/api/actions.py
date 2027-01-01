@@ -7,12 +7,13 @@ import httpx
 import numpy as np
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.events import hub, record
-from app.core.security import accounts_on, downloads_on, hash_password, issue_token, limit_attempts, optional_user, require, verify_password
+from app.core.security import accounts_on, bearer, downloads_on, hash_password, issue_token, limit_attempts, optional_user, require, verify_password
 from app.db.models import AiModel, DataSource
 from app.db.models import EnvironmentalData as Env
 from app.db.models import FirePrediction as Pred
@@ -225,9 +226,27 @@ def report_file(report_id: int, _: User = Depends(require("analyst")), db: Sessi
 
 # ---------- System ----------
 @router.get("/system/services", tags=["System"])
-def services():
+def services(cred: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)):
     s = settings()
-    return dict(checked_at=iso(datetime.now(timezone.utc)), services=health.services(), ingestion=dict(configured=bool(s.firms_map_key), interval_minutes=s.ingest_interval_minutes, running=ingest.state["running"], last_run=iso(ingest.state["last_run"]), last_result=ingest.state["last_result"], last_error=ingest.state["last_error"]))
+    is_admin = False
+    if cred is not None and s.accounts_enabled:
+        try:
+            u = optional_user(cred, db)
+            is_admin = bool(u and u.role.name == "admin")
+        except HTTPException:
+            is_admin = False
+    return dict(
+        checked_at=iso(datetime.now(timezone.utc)),
+        services=health.services(include_details=is_admin),
+        ingestion=dict(
+            configured=bool(s.firms_map_key),
+            interval_minutes=s.ingest_interval_minutes,
+            running=ingest.state["running"],
+            last_run=iso(ingest.state["last_run"]),
+            last_result=ingest.state["last_result"],
+            last_error=ingest.state["last_error"] if is_admin else ("Last run failed" if ingest.state["last_error"] else None),
+        ),
+    )
 
 
 @router.get("/system/logs", tags=["System"])
