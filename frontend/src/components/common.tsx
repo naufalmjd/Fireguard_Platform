@@ -2,6 +2,7 @@ import { AlertTriangle, Inbox, Info, Lock, RotateCw, WifiOff } from "lucide-reac
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { RISK } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/store/auth";
@@ -121,13 +122,14 @@ function classifyError(err: Error): { title: string; detail: string; offline: bo
 interface Q<T> { data?: T; error: Error | null; isPending: boolean; refetch: () => unknown }
 /** Loading, error and empty states around one query. */
 export function Load<T>({ q, height = 240, kind = "panel", children, empty }: { q: Q<T>; height?: number; kind?: SkeletonKind; children: (d: T) => ReactNode; empty?: (d: T) => ReactNode | false }) {
+  const { t } = useT();
   if (q.data !== undefined) { const e = empty?.(q.data); return <>{e || children(q.data)}</>; }
   if (q.error) {
     const info = classifyError(q.error);
     return (
-      <Empty title={info.title} icon={info.offline ? <WifiOff /> : <AlertTriangle />}>
-        {info.detail}
-        <div className="mt-3"><Button size="sm" variant="outline" onClick={() => q.refetch()}><RotateCw />Try again</Button></div>
+      <Empty title={t(info.title)} icon={info.offline ? <WifiOff /> : <AlertTriangle />}>
+        {t(info.detail)}
+        <div className="mt-3"><Button size="sm" variant="outline" onClick={() => q.refetch()}><RotateCw />{t("Try again")}</Button></div>
       </Empty>
     );
   }
@@ -187,14 +189,18 @@ export const RiskDot = ({ level, className }: { level: number; className?: strin
 );
 export const RiskRing = ({ level }: { level: number }) => <span className="inline-block size-3 shrink-0 rounded-full border-[2.5px]" style={{ borderColor: `var(--risk-${level})` }} />;
 export function Risk({ level }: { level: number | null | undefined }) {
-  if (level == null) return <span className="whitespace-nowrap text-subtle">Not assessed</span>;
-  return <span className="inline-flex items-center gap-2 whitespace-nowrap font-medium"><RiskDot level={level} />{RISK[level]}</span>;
+  const { t } = useT();
+  if (level == null) return <span className="whitespace-nowrap text-subtle">{t("Not assessed")}</span>;
+  return <span className="inline-flex items-center gap-2 whitespace-nowrap font-medium"><RiskDot level={level} />{t(RISK[level])}</span>;
 }
-export const RiskScale = ({ className }: { className?: string }) => (
-  <div className={cn("flex flex-wrap gap-x-4 gap-y-1 text-sm", className)}>
-    {RISK.map((r, i) => <span key={r} className="flex items-center gap-1.5"><RiskDot level={i} />{r}</span>)}
-  </div>
-);
+export const RiskScale = ({ className }: { className?: string }) => {
+  const { t } = useT();
+  return (
+    <div className={cn("flex flex-wrap gap-x-4 gap-y-1 text-sm", className)}>
+      {RISK.map((r, i) => <span key={r} className="flex items-center gap-1.5"><RiskDot level={i} />{t(r)}</span>)}
+    </div>
+  );
+};
 
 const STATUS: Record<string, [string, string]> = {
   online: ["Online", "bg-ok"],
@@ -208,8 +214,9 @@ const STATUS: Record<string, [string, string]> = {
   batch: ["Batch results", "bg-info"],
 };
 export function Status({ value }: { value: string }) {
+  const { t } = useT();
   const [text, tone] = STATUS[value] ?? [value, "bg-input"];
-  return <span className="inline-flex items-center gap-2 whitespace-nowrap font-medium"><span className={cn("size-2.5 rounded-full ring-1 ring-inset ring-black/10 dark:ring-white/15", tone)} />{text}</span>;
+  return <span className="inline-flex items-center gap-2 whitespace-nowrap font-medium"><span className={cn("size-2.5 rounded-full ring-1 ring-inset ring-black/10 dark:ring-white/15", tone)} />{t(text)}</span>;
 }
 
 export function Facts({ items, className }: { items: [ReactNode, ReactNode][]; className?: string }) {
@@ -227,11 +234,12 @@ export function Facts({ items, className }: { items: [ReactNode, ReactNode][]; c
 
 export function Gate({ role, children }: { role: "analyst" | "admin"; children: ReactNode }) {
   const user = useAuth((s) => s.user), open = useAuth((s) => s.setDialog);
+  const { t } = useT();
   const rank = { viewer: 0, analyst: 1, admin: 2 };
   if (user && rank[user.role] >= rank[role]) return children;
   return (
-    <Empty title={user ? `This section needs the ${role} role` : "Sign in to use this section"} icon={<Lock />}>
-      {user ? "Ask an administrator to change your role." : <><p>It is available to {role === "admin" ? "administrators" : "analysts and administrators"}.</p><Button size="sm" className="mt-3" onClick={() => open(true)}>Sign in</Button></>}
+    <Empty title={user ? `This section needs the ${role} role` : t("Sign in to use this section")} icon={<Lock />}>
+      {user ? t("Ask an administrator to change your role.") : <><p>It is available to {role === "admin" ? "administrators" : "analysts and administrators"}.</p><Button size="sm" className="mt-3" onClick={() => open(true)}>{t("Sign in")}</Button></>}
     </Empty>
   );
 }

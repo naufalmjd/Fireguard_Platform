@@ -16,6 +16,7 @@ import { TermTip } from "@/components/ui/overlay";
 import { useAnomalies, useClusters, usePoints, useStats } from "@/hooks/queries";
 import { send } from "@/lib/api";
 import { compact, day, month, number, percent, position } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useAuth, useCan } from "@/store/auth";
 import { useUi } from "@/store/ui";
@@ -24,7 +25,7 @@ import type { Anomaly, Cluster, ClusterRun, Point } from "@/types";
 const BINS = [[10, 14], [15, 19], [20, 29], [30, 49], [50, 99], [100, 199], [200, Infinity]] as const;
 
 export default function Intelligence() {
-  const accounts = useAuth((s) => s.accounts);
+  const accounts = useAuth((s) => s.accounts), { t } = useT();
   const [view, setView] = useState<"clusters" | "density" | "anomalies">("clusters"), [picked, setPicked] = useState<Cluster | null>(null), [target, setTarget] = useState<{ latitude: number; longitude: number; zoom: number; key: number } | null>(null), [zoom, setZoom] = useState(1);
   const clusters = useClusters(), stats = useStats(), anomalies = useAnomalies(), points = usePoints({}, view === "density"), base = useUi((s) => s.baseMap), theme = useUi((s) => s.dark), lit = base === "auto" ? theme : base !== "light", labels = useLabels(true, zoom, true);
   const recent = useMemo(() => anomalies.data?.items.filter((a) => a.period === anomalies.data!.latest_period) ?? [], [anomalies.data]);
@@ -53,32 +54,32 @@ export default function Intelligence() {
 
   return (
     <>
-      <PageHeader title="Hotspot Intelligence" description="Where detections concentrate spatially, when passes peak, and which cells behave unusually." />
+      <PageHeader title={t("Hotspot Intelligence")} description={t("Where detections concentrate spatially, when passes peak, and which cells behave unusually.")} />
 
       {/* Scannable Insight Summary Cards instead of dense text block */}
       {c && stats.data && top && (
         <section aria-label="Clustering highlights" className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <div className="plate rounded-xl p-3.5">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-subtle"><Radar className="size-3.5 text-primary" /><TermTip term="DBSCAN clusters" explanation="Density-Based Spatial Clustering groups nearby fire detections within 5 km that contain at least 10 active points." /></p>
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-subtle"><Radar className="size-3.5 text-primary" /><TermTip term={t("DBSCAN clusters")} explanation="Density-Based Spatial Clustering groups nearby fire detections within 5 km that contain at least 10 active points." /></p>
             <p className="num font-hero mt-1.5 text-2xl font-bold">{number(c.total)}</p>
-            <p className="mt-0.5 text-xs text-subtle">Holds {percent(c.clustered / c.detections)} of all detections</p>
+            <p className="mt-0.5 text-xs text-subtle">{percent(c.clustered / c.detections)}</p>
           </div>
           <div className="plate-hero rounded-xl p-3.5">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-fire-text"><Flame className="size-3.5" />Strongest cluster</p>
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-fire-text"><Flame className="size-3.5" />{t("Strongest cluster")}</p>
             <button type="button" onClick={() => go(top)} className="mt-1.5 block truncate text-left text-lg font-bold underline decoration-fire/60 underline-offset-4 hover:text-fire-text">
-              {top.country ?? "Coastal waters"}
+              {top.country ?? t("Coastal waters")}
             </button>
-            <p className="num mt-0.5 text-xs text-subtle">{number(top.detections)} detections · {number(top.frp_total)} MW</p>
+            <p className="num mt-0.5 text-xs text-subtle">{number(top.detections)} · {number(top.frp_total)} MW</p>
           </div>
           <div className="plate rounded-xl p-3.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-subtle">Largest single cluster</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-subtle">{t("Largest single cluster")}</p>
             <p className="num font-hero mt-1.5 text-2xl font-bold">{number(big)}</p>
-            <p className="mt-0.5 text-xs text-subtle">Detections inside one perimeter</p>
+            <p className="mt-0.5 text-xs text-subtle">{t("Detections inside one perimeter")}</p>
           </div>
           <div className="plate rounded-xl p-3.5">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-subtle"><Clock className="size-3.5" />Peak arrival hour</p>
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-subtle"><Clock className="size-3.5" />{t("Peak arrival hour")}</p>
             <p className="code mt-1.5 text-xl font-bold">{String(peak).padStart(2, "0")}:00 UTC</p>
-            <p className="mt-0.5 text-xs text-subtle">Reflects fire peak & polar orbits</p>
+            <p className="mt-0.5 text-xs text-subtle">{t("Reflects fire peak & polar orbits")}</p>
           </div>
         </section>
       )}
@@ -87,12 +88,12 @@ export default function Intelligence() {
         <Panel flush className="overflow-hidden">
           <MapView label="Cluster and anomaly map" className="stage" layers={layers} base={base} target={target} onZoom={setZoom}
             onPick={(i) => { if (i.layer?.id === "clusters") { setPicked(i.object as Cluster); return true; } return false; }}
-            tooltip={(i) => { if (i.layer?.id === "clusters") { const x = i.object as Cluster; return `${x.country ?? "Offshore"}\n${number(x.detections)} detections, ${number(x.frp_total)} MW`; } if (i.layer?.id === "density") return `${number((i.object as { count?: number; colorValue: number }).count ?? (i.object as { colorValue: number }).colorValue)} detections`; if (i.layer?.id === "anomalies") { const a = i.object as Anomaly; return `${a.country}\n${number(a.fire_density, 1)} fire pixels per 1,000 km²`; } return null; }}>
-            <div className="absolute left-3 right-3 top-3 z-10"><Segmented label="Map view" value={view} onChange={setView} options={[{ value: "clusters", label: "Clusters" }, { value: "density", label: "Density" }, { value: "anomalies", label: "Anomalies" }]} /></div>
+            tooltip={(i) => { if (i.layer?.id === "clusters") { const x = i.object as Cluster; return `${x.country ?? t("Offshore")}\n${number(x.detections)} detections, ${number(x.frp_total)} MW`; } if (i.layer?.id === "density") return `${number((i.object as { count?: number; colorValue: number }).count ?? (i.object as { colorValue: number }).colorValue)} detections`; if (i.layer?.id === "anomalies") { const a = i.object as Anomaly; return `${a.country}\n${number(a.fire_density, 1)} fire pixels per 1,000 km²`; } return null; }}>
+            <div className="absolute left-3 right-3 top-3 z-10"><Segmented label="Map view" value={view} onChange={setView} options={[{ value: "clusters", label: t("Clusters") }, { value: "density", label: t("Density") }, { value: "anomalies", label: t("Anomalies") }]} /></div>
             <Legend>{view === "clusters" ? "Circle size shows the number of detections" : view === "density" ? `${lit ? "Lighter" : "Darker"} hexagons hold more detections (~120 km wide).` : `${recent.length} sample cells flagged in ${anomalies.data ? month(anomalies.data.latest_period) : ""}`}</Legend>
           </MapView>
         </Panel>
-        <Panel title={picked ? `Cluster in ${picked.country ?? "coastal waters"}` : "Strongest clusters"} note={picked ? <span className="code">{position(picked.latitude, picked.longitude)}</span> : "Ranked by total radiative power"} action={picked && <Button size="sm" variant="outline" onClick={() => setPicked(null)}>Back to list</Button>} flush={!picked} className="beside overflow-hidden">
+        <Panel title={picked ? `${picked.country ?? t("Coastal waters")}` : t("Strongest clusters")} note={picked ? <span className="code">{position(picked.latitude, picked.longitude)}</span> : t("Ranked by total radiative power")} action={picked && <Button size="sm" variant="outline" onClick={() => setPicked(null)}>{t("Back to list")}</Button>} flush={!picked} className="beside overflow-hidden">
           {picked ? (
             <Facts items={[["Detections", number(picked.detections)], ["Total power", `${number(picked.frp_total)} MW`], ["Strongest detection", `${number(picked.frp_max, 1)} MW`], ["Extent", `${number(picked.extent_km, 1)} km across`], ["Density", `${number(picked.density, 2)} detections / km²`], ["First seen", <span className="code">{picked.first.slice(0, 16)} UTC</span>], ["Last seen", <span className="code">{picked.last.slice(0, 16)} UTC</span>]]} />
           ) : (
@@ -113,17 +114,17 @@ export default function Intelligence() {
           )}
         </Panel>
         {accounts && <Rerun className="lg:col-span-2" />}
-        <Panel title="Detections by day and hour" note="Coordinated Universal Time" className="lg:col-span-2">
+        <Panel title={t("Detections by day and hour")} note={t("Coordinated Universal Time")} className="lg:col-span-2">
           <Load q={stats} kind="chart" height={150}>
-            {(d) => <Chart option={heat} height={Math.max(130, 46 * Math.min(14, Object.keys(d.hourly).length) + 34)} label="Heatmap of detections by day and hour" />}
+            {(d) => <Chart option={heat} height={Math.max(130, 46 * Math.min(14, Object.keys(d.hourly).length) + 34)} label={t("Detections by day and hour")} />}
           </Load>
         </Panel>
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel title="Cluster size" note="Number of clusters by detections inside"><Load q={clusters} kind="chart">{() => <Chart option={sizes} label="Cluster size distribution" />}</Load></Panel>
-        <Panel title="Radiative power" note="Number of detections by power in MW"><Load q={stats} kind="chart">{() => <Chart option={power} label="Radiative power distribution" />}</Load></Panel>
-        <Panel title="Unusual months in sample cells" note="Isolation Forest, most recent first. A flag marks a rare combination of fire and weather, not a confirmed disaster." flush className="lg:col-span-2">
+        <Panel title={t("Cluster size")} note={t("Number of clusters by detections inside")}><Load q={clusters} kind="chart">{() => <Chart option={sizes} label={t("Cluster size")} />}</Load></Panel>
+        <Panel title={t("Radiative power")} note={t("Number of detections by power in MW")}><Load q={stats} kind="chart">{() => <Chart option={power} label={t("Radiative power")} />}</Load></Panel>
+        <Panel title={t("Unusual months in sample cells")} note={t("Isolation Forest, most recent first. A flag marks a rare combination of fire and weather, not a confirmed disaster.")} flush className="lg:col-span-2">
           <Load q={anomalies} kind="table">
             {(d) => (
               <Table

@@ -9,6 +9,7 @@ import { CheckRow, Segmented, Select } from "@/components/ui/controls";
 import { Input, Label } from "@/components/ui/input";
 import { useBoundaries, useClusters } from "@/hooks/queries";
 import { day, position } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { useUi } from "@/store/ui";
 
 interface Product { id: string; name: string; satellite: string; sensor: string; resolution: string; use: string; from: string; to?: string }
@@ -86,6 +87,7 @@ function useImagery(
 }
 
 export default function Imagery() {
+  const { t } = useT();
   const latest = useUi((s) => s.range.to) ?? yesterday, start = latest < yesterday ? latest : yesterday;
   const [mode, setMode] = useState<"single" | "compare">("compare"), [a, setA] = useState<Side>({ product: PRODUCTS[1].id, date: shift(start, -60) }), [b, setB] = useState<Side>({ product: PRODUCTS[1].id, date: start });
   const [split, setSplit] = useState(50), [borders, setBorders] = useState(true), [sa, setSa] = useState<Tile>("loading"), [sb, setSb] = useState<Tile>("loading"), [view, setView] = useState({ lat: -1.5, lon: 113.9, box: "" });
@@ -121,15 +123,15 @@ export default function Imagery() {
   const fix = (s: Side): Side => { const p = PRODUCTS.find((x) => x.id === s.product)!; return { ...s, date: s.date < p.from ? p.from : s.date > yesterday ? yesterday : s.date }; };
   function drag(e: React.PointerEvent) { const r = wrap.current!.getBoundingClientRect(); setSplit(Math.max(2, Math.min(98, (100 * (e.clientX - r.left)) / r.width))); }
   const controls = (title: string, s: Side, set: (s: Side) => void, id: string) => (
-    <div className="grid gap-3"><p className="font-semibold">{title}</p>
-      <div><Label>Image type</Label><Select label="Image type" value={s.product} onChange={(v) => set(fix({ ...s, product: v! }))} options={products} /></div>
-      <div><Label htmlFor={id}>Date</Label><Input id={id} type="date" min={PRODUCTS.find((p) => p.id === s.product)!.from} max={yesterday} value={s.date} onChange={(e) => e.target.value && set(fix({ ...s, date: e.target.value }))} /></div></div>
+    <div className="grid gap-3"><p className="font-semibold">{t(title)}</p>
+      <div><Label>{t("Image type")}</Label><Select label={t("Image type")} value={s.product} onChange={(v) => set(fix({ ...s, product: v! }))} options={products} /></div>
+      <div><Label htmlFor={id}>{t("Date")}</Label><Input id={id} type="date" min={PRODUCTS.find((p) => p.id === s.product)!.from} max={yesterday} value={s.date} onChange={(e) => e.target.value && set(fix({ ...s, date: e.target.value }))} /></div></div>
   );
-  const meta = (s: Side, t: Tile) => { const p = PRODUCTS.find((x) => x.id === s.product)!; return <Facts items={[["Satellite", p.satellite], ["Sensor", p.sensor], ["Acquisition date", day(s.date)], ["Resolution", p.resolution], ["Shows", p.use], ["Geographic coverage", "Global, daily. Gaps between passes stay dark."], ["Centre", <span className="code">{position(view.lat, view.lon)}</span>], ["View", <span className="code">{view.box}</span>], ["Processing status", t === "ready" ? <Status value="online" /> : t === "loading" ? "Loading tiles..." : <span className="text-danger-text">Some tiles failed</span>]]} />; };
+  const meta = (s: Side, tile: Tile) => { const p = PRODUCTS.find((x) => x.id === s.product)!; return <Facts items={[[t("Satellite"), p.satellite], ["Sensor", p.sensor], [t("Acquisition date"), day(s.date)], [t("Resolution"), p.resolution], [t("Show"), p.use], ["Geographic coverage", "Global, daily. Gaps between passes stay dark."], ["Centre", <span className="code">{position(view.lat, view.lon)}</span>], ["View", <span className="code">{view.box}</span>], [t("Processing status"), tile === "ready" ? <Status value="online" /> : tile === "loading" ? t("Loading tiles...") : <span className="text-danger-text">{t("Some tiles failed")}</span>]]} />; };
   return (
     <>
-      <PageHeader title="Satellite Imagery" description="Daily reflectance imagery served directly by NASA GIBS. Compare two dates or inspect a single pass.">
-        <Segmented label="View" value={mode} onChange={setMode} options={[{ value: "compare", label: "Compare" }, { value: "single", label: "Single image" }]} />
+      <PageHeader title={t("Satellite Imagery")} description={t("Daily reflectance imagery served directly by NASA GIBS. Compare two dates or inspect a single pass.")}>
+        <Segmented label="View" value={mode} onChange={setMode} options={[{ value: "compare", label: t("Compare") }, { value: "single", label: t("Single image") }]} />
       </PageHeader>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_330px] short:grid-cols-[minmax(0,1fr)_260px] short:gap-3">
         <Panel flush className="overflow-hidden">
@@ -174,10 +176,10 @@ export default function Imagery() {
         </Panel>
         <div className="grid content-start gap-4">
           <Panel><div className="grid gap-5">{mode === "compare" && controls("Left image (before)", a, setA, "date-a")}{controls(mode === "compare" ? "Right image (after)" : "Image", b, setB, "date-b")}<CheckRow checked={borders} onChange={setBorders}>Country borders</CheckRow></div></Panel>
-          <Panel title="Jump to strong fire clusters" note="From the latest detections"><ul className="text-sm">{(clusters?.items ?? []).slice(0, 5).map((c) => <li key={c.id} className="border-b last:border-0"><button type="button" onClick={() => go(c.latitude, c.longitude, 7.5)} className="flex w-full justify-between gap-3 py-2 pointer-coarse:py-3 text-left hover:underline"><span className="font-medium">{c.country ?? "Offshore"}</span><span className="code text-subtle">{position(c.latitude, c.longitude, 1)}</span></button></li>)}</ul></Panel>
+          <Panel title={t("Jump to strong fire clusters")} note={t("From the latest detections")}><ul className="text-sm">{(clusters?.items ?? []).slice(0, 5).map((c) => <li key={c.id} className="border-b last:border-0"><button type="button" onClick={() => go(c.latitude, c.longitude, 7.5)} className="flex w-full justify-between gap-3 py-2 pointer-coarse:py-3 text-left hover:underline"><span className="font-medium">{c.country ?? t("Offshore")}</span><span className="code text-subtle">{position(c.latitude, c.longitude, 1)}</span></button></li>)}</ul></Panel>
         </div>
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">{mode === "compare" && <Panel title="Left image metadata">{meta(a, sa)}</Panel>}<Panel title={mode === "compare" ? "Right image metadata" : "Image metadata"}>{meta(b, sb)}</Panel></div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">{mode === "compare" && <Panel title={t("Left image metadata")}>{meta(a, sa)}</Panel>}<Panel title={mode === "compare" ? t("Right image metadata") : t("Image metadata")}>{meta(b, sb)}</Panel></div>
       <p className="mt-3 text-sm text-subtle">Imagery: NASA Global Imagery Browse Services (GIBS), part of NASA ESDIS. Your browser loads the tiles directly from NASA.</p>
     </>
   );

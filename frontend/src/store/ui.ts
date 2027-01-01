@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { Lang } from "@/lib/i18n";
 import type { SoundMode } from "@/lib/sound";
 
 export type Theme = "light" | "dark" | "system";
@@ -19,6 +20,8 @@ interface UiState {
   theme: Theme;
   dark: boolean;
   setTheme: (t: Theme) => void;
+  lang: Lang;
+  setLang: (l: Lang) => void;
   collapsed: boolean;
   toggleSidebar: () => void;
   baseMap: BaseMap;
@@ -48,6 +51,8 @@ export const useUi = create<UiState>()(
       theme: "dark",
       dark: true,
       setTheme: (theme) => set({ theme, dark: isDark(theme) }),
+      lang: "en",
+      setLang: (lang) => set({ lang }),
       collapsed: false,
       toggleSidebar: () => set((s) => ({ collapsed: !s.collapsed })),
       baseMap: "auto",
@@ -73,8 +78,9 @@ export const useUi = create<UiState>()(
     }),
     {
       name: "fireguard-ui-2",
-      partialize: ({ theme, collapsed, baseMap, thresholds, seenLog, soundAlerts, recentSearches }) => ({
+      partialize: ({ theme, lang, collapsed, baseMap, thresholds, seenLog, soundAlerts, recentSearches }) => ({
         theme,
+        lang,
         collapsed,
         baseMap,
         thresholds,
@@ -90,8 +96,13 @@ export const useUi = create<UiState>()(
   ),
 );
 const paint = (dark: boolean) => document.documentElement.classList.toggle("dark", dark);
+const syncLang = (lang: Lang) => { document.documentElement.lang = lang; };
 paint(useUi.getState().dark);
-useUi.subscribe((s, p) => { if (s.dark !== p.dark) paint(s.dark); });
+syncLang(useUi.getState().lang);
+useUi.subscribe((s, p) => {
+  if (s.dark !== p.dark) paint(s.dark);
+  if (s.lang !== p.lang) syncLang(s.lang);
+});
 media.addEventListener("change", () => useUi.setState((s) => ({ dark: isDark(s.theme) })));
 
 /** Keeps rows whose period falls inside the selected date range. */

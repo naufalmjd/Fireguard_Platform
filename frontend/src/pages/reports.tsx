@@ -11,6 +11,7 @@ import { Input, Label } from "@/components/ui/input";
 import { useOverview, useReports } from "@/hooks/queries";
 import { download, send } from "@/lib/api";
 import { bytes, day, stamp } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { saveFile } from "@/lib/utils";
 import { useAuth } from "@/store/auth";
 import type { Report } from "@/types";
@@ -24,6 +25,7 @@ const ABOUT: Record<Format, string> = {
 const ICON = { pdf: FileText, csv: FileSpreadsheet, geojson: FileJson };
 
 function Form() {
+  const { t } = useT();
   const [url, setUrl] = useSearchParams();
   const region = url.get("region") ? Number(url.get("region")) : null;
   const setRegion = (r: number | null) => setUrl(r != null ? { region: String(r) } : {}, { replace: true });
@@ -38,14 +40,14 @@ function Form() {
   const wrong = start && end && end < start;
   return (
     <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); make.mutate(); }}>
-      <div><Label htmlFor="r-region">Region</Label><RegionSelect id="r-region" value={region} onChange={setRegion} /></div>
+      <div><Label htmlFor="r-region">{t("Region")}</Label><RegionSelect id="r-region" value={region} onChange={setRegion} /></div>
       <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
-        <div><Label htmlFor="r-from">From</Label><Input id="r-from" type="date" min="2015-01-01" value={start} onChange={(e) => setFrom(e.target.value)} required /></div>
-        <div><Label htmlFor="r-to">To</Label><Input id="r-to" type="date" min="2015-01-01" value={end} onChange={(e) => setTo(e.target.value)} required aria-invalid={!!wrong} /></div>
+        <div><Label htmlFor="r-from">{t("From")}</Label><Input id="r-from" type="date" min="2015-01-01" value={start} onChange={(e) => setFrom(e.target.value)} required /></div>
+        <div><Label htmlFor="r-to">{t("To")}</Label><Input id="r-to" type="date" min="2015-01-01" value={end} onChange={(e) => setTo(e.target.value)} required aria-invalid={!!wrong} /></div>
       </div>
       {wrong && <p role="alert" className="text-sm text-danger-text">The end date must not be before the start date.</p>}
-      <div><Label>Format</Label><Segmented label="Format" value={format} onChange={setFormat} options={[{ value: "pdf", label: "PDF" }, { value: "csv", label: "CSV" }, { value: "geojson", label: "GeoJSON" }]} className="w-full" /><p className="mt-2 text-xs text-subtle">{ABOUT[format]}</p></div>
-      <Button type="submit" disabled={make.isPending || !!wrong || !start}>{make.isPending && <LoaderCircle className="animate-spin" />}Create report</Button>
+      <div><Label>{t("Format")}</Label><Segmented label={t("Format")} value={format} onChange={setFormat} options={[{ value: "pdf", label: "PDF" }, { value: "csv", label: "CSV" }, { value: "geojson", label: "GeoJSON" }]} className="w-full" /><p className="mt-2 text-xs text-subtle">{ABOUT[format]}</p></div>
+      <Button type="submit" disabled={make.isPending || !!wrong || !start}>{make.isPending && <LoaderCircle className="animate-spin" />}{t("Create report")}</Button>
     </form>
   );
 }
@@ -57,17 +59,17 @@ export default function Reports() {
 }
 
 function ReportPage() {
-  const q = useReports();
+  const q = useReports(), { t } = useT();
   return (
     <>
-      <PageHeader title="Reports" description="Exportable briefings and spatial datasets compiled on demand from the database." />
+      <PageHeader title={t("Reports")} description={t("Exportable briefings and spatial datasets compiled on demand from the database.")} />
       <Gate role="analyst">
         <div className="grid gap-4 lg:grid-cols-[350px_minmax(0,1fr)]">
-          <Panel title="New report" className="self-start"><Form /></Panel>
-          <Panel title="Created reports" flush>
-            <Load q={q} kind="table" empty={(d) => !d.length && <Empty title="No reports yet">Choose a region and a period, then generate your first report.</Empty>}>
+          <Panel title={t("New report")} className="self-start"><Form /></Panel>
+          <Panel title={t("Created reports")} flush>
+            <Load q={q} kind="table" empty={(d) => !d.length && <Empty title={t("No reports yet")}>{t("New report")}</Empty>}>
               {(d) => (
-                <Table className="mt-2" head={<><Th>Report</Th><Th>Period</Th><Th>Created</Th><Th className="text-right">Size</Th><Th><span className="sr-only">Download</span></Th></>}>
+                <Table className="mt-2" head={<><Th>{t("Reports")}</Th><Th>{t("Period")}</Th><Th>{t("Created")}</Th><Th className="text-right">{t("Size")}</Th><Th><span className="sr-only">Download</span></Th></>}>
                   {d.map((r) => {
                     const I = ICON[r.format];
                     return (

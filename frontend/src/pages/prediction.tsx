@@ -16,12 +16,14 @@ import { Segmented } from "@/components/ui/controls";
 import { useCell, useCells, useForecast, useModels } from "@/hooks/queries";
 import { send } from "@/lib/api";
 import { compact, month, monthShort, number, percent, position, RISK } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { useAuth, useCan } from "@/store/auth";
 import { inRange, useUi } from "@/store/ui";
 import type { Cell, Factor, PredictionResult } from "@/types";
 
 export default function Prediction() {
   const [url, setUrl] = useSearchParams(), [horizon, setHorizon] = useState("1_month"), [zoom, setZoom] = useState(1), [target, setTarget] = useState<{ latitude: number; longitude: number; zoom: number; key: number } | null>(null);
+  const { t } = useT();
   const region = url.get("region") ? Number(url.get("region")) : null;
   const id = url.get("cell") ? Number(url.get("cell")) : null;
 
@@ -66,7 +68,7 @@ export default function Prediction() {
 
   return (
     <>
-      <PageHeader title="Fire Risk Prediction" description={<>Random Forest and XGBoost scores for {month(cells.data?.forecast_period)}, based on data up to {month(cells.data?.climate_period)}.</>}>
+      <PageHeader title={t("Fire Risk Prediction")} description={<>Random Forest & XGBoost — {month(cells.data?.forecast_period)} ({month(cells.data?.climate_period)}).</>}>
         <div className="w-full sm:w-56"><RegionSelect cellsOnly value={region} onChange={setRegion} /></div>
         <Segmented label="Forecast horizon" value={horizon} onChange={setHorizon} options={(forecast.data?.horizons ?? [{ code: "1_month", label: "Next month", available: true }]).toSorted((a, b) => +b.available - +a.available).map((h) => ({ value: h.code, label: h.label, off: !h.available }))} />
       </PageHeader>
@@ -88,10 +90,10 @@ export default function Prediction() {
             {id ? (
               <CellPanel id={id} onClose={() => choose(null)} />
             ) : (
-              <Panel title="Cells above low risk" note={cells.data ? `${risky.length} of ${cells.data.items.length} cells in this selection` : undefined} flush className="beside overflow-hidden">
-                <Load q={cells} kind="table" height={500} empty={() => !risky.length && <Empty title="Every cell here is rated Low">Choose another region or select a cell directly on the map.</Empty>}>
+              <Panel title={t("Cells above low risk")} note={cells.data ? `${risky.length} / ${cells.data.items.length}` : undefined} flush className="beside overflow-hidden">
+                <Load q={cells} kind="table" height={500} empty={() => !risky.length && <Empty title={t("Every cell here is rated Low")}>Choose another region or select a cell directly on the map.</Empty>}>
                   {() => (
-                    <Table className="mt-2 max-h-[420px] overflow-y-auto lg:max-h-[calc(100%-12px)] short:[&_td]:px-2.5 short:[&_th]:px-2.5" head={<><Th>Region</Th><Th>Risk</Th><Th className="text-right">Score</Th></>}>
+                    <Table className="mt-2 max-h-[420px] overflow-y-auto lg:max-h-[calc(100%-12px)] short:[&_td]:px-2.5 short:[&_th]:px-2.5" head={<><Th>{t("Region")}</Th><Th>{t("Risk")}</Th><Th className="text-right">{t("Model score")}</Th></>}>
                       {risky.map((c) => (
                         <tr key={c.id} tabIndex={0} onClick={() => choose(c)} onKeyDown={(e) => e.key === "Enter" && choose(c)} className="cursor-pointer transition-colors hover:bg-muted/70">
                           <Td><span className="block font-medium">{c.country}</span><span className="code whitespace-nowrap text-subtle">{position(c.latitude, c.longitude)}</span></Td>
@@ -109,10 +111,10 @@ export default function Prediction() {
             A model score is not the certain probability of an ignition. It ranks sample cells by how closely current climate and vegetation match historical fire months (2016–2021). Review <Link to="/ai" className="font-medium text-info-text underline underline-offset-4">AI Analytics</Link> for calibration and error rates, or inspect <Link to={region ? `/vegetation?region=${region}` : "/vegetation"} className="font-medium text-info-text underline underline-offset-4">Vegetation Analysis</Link> for fuel state.
           </Callout>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <Panel title="Forecast timeline" note={`${forecast.data?.region ?? "Global"}, mean fire pixels per 1,000 km². The last XGBoost point is the current forecast.`}><Load q={forecast} kind="chart" height={270}>{() => <Chart option={timeline} height={270} label="Predicted and observed fire density" />}</Load></Panel>
-            <Panel title="Risk distribution over time" note="Cells rated above Low for each month"><Load q={forecast} kind="chart" height={270}>{() => <Chart option={mix} height={270} label="Number of cells per risk level" />}</Load></Panel>
-            <Panel title="Important risk factors" note={`Loss of ROC-AUC when a factor is shuffled, summed per group, ${number(models.data?.importance.rows)} test rows`}><Load q={models} kind="chart" height={300}>{() => <Chart option={factors} height={300} label="Factor importance" />}</Load></Panel>
-            <Panel title="What the factors cover"><Facts items={[["Temperature", "ERA5-Land mean, NASA POWER maximum"], ["Humidity", "Relative humidity, dew point, vapour pressure deficit"], ["Wind speed", "NASA POWER at 2 m"], ["Rainfall and dryness", "1, 3 and 12 month rain, dry days, soil moisture"], ["Vegetation condition", "NDVI, its change and its anomaly"], ["Hotspot density", "Fire pixels in the last three months"], ["Historical fire activity", "Same month in earlier years, 12 month burned area"], ["Land cover", "Vegetation and forest share, MCD12Q1"]]} /></Panel>
+            <Panel title={t("Forecast timeline")} note={`${forecast.data?.region ?? "Global"}`}><Load q={forecast} kind="chart" height={270}>{() => <Chart option={timeline} height={270} label={t("Forecast timeline")} />}</Load></Panel>
+            <Panel title={t("Risk distribution over time")} note={t("Cells above Low, by target month")}><Load q={forecast} kind="chart" height={270}>{() => <Chart option={mix} height={270} label={t("Risk distribution over time")} />}</Load></Panel>
+            <Panel title={t("Important risk factors")} note={`ROC-AUC (${number(models.data?.importance.rows)})`}><Load q={models} kind="chart" height={300}>{() => <Chart option={factors} height={300} label={t("Important risk factors")} />}</Load></Panel>
+            <Panel title={t("What the factors cover")}><Facts items={[["Temperature", "ERA5-Land mean, NASA POWER maximum"], ["Humidity", "Relative humidity, dew point, vapour pressure deficit"], ["Wind speed", "NASA POWER at 2 m"], ["Rainfall and dryness", "1, 3 and 12 month rain, dry days, soil moisture"], ["Vegetation condition", "NDVI, its change and its anomaly"], ["Hotspot density", "Fire pixels in the last three months"], ["Historical fire activity", "Same month in earlier years, 12 month burned area"], ["Land cover", "Vegetation and forest share, MCD12Q1"]]} /></Panel>
           </div>
         </>
       )}
@@ -121,24 +123,24 @@ export default function Prediction() {
 }
 
 function CellPanel({ id, onClose }: { id: number; onClose: () => void }) {
-  const q = useCell(id), can = useCan("analyst"), open = useAuth((s) => s.setDialog), accounts = useAuth((s) => s.accounts);
+  const q = useCell(id), can = useCan("analyst"), open = useAuth((s) => s.setDialog), accounts = useAuth((s) => s.accounts), { t } = useT();
   const run = useMutation({ mutationFn: () => send<PredictionResult>("POST", "/predictions", { region_id: id }), onSuccess: (r) => toast.success(`Prediction stored: ${r.risk}, score ${percent(r.probability)}`), onError: (e) => toast.error(e.message) });
   useEffect(() => run.reset(), [id]); // eslint-disable-line
   const d = q.data;
   const chart = useCallback((p: Palette) => { const r = (d?.history ?? []).slice(-36); return { grid: { top: 8 }, tooltip: { valueFormatter: (v: number) => number(v, 1) }, xAxis: axisX(p, { data: r.map((x) => x.period), axisLabel: yearLabel(r.length) }), yAxis: axisY(p, { splitNumber: 2 }), series: [{ type: "bar", name: "Fire density", data: r.map((x) => x.fire_density), itemStyle: { color: p.fire, borderRadius: [2, 2, 0, 0] } }] }; }, [d]);
   return (
-    <Panel title={d?.cell.country ?? "Loading..."} note={d && <span className="code">{position(d.cell.latitude, d.cell.longitude)}</span>} action={<Button size="sm" variant="outline" onClick={onClose}>Back to list</Button>} className="scroll-slim beside lg:overflow-y-auto">
+    <Panel title={d?.cell.country ?? t("Loading...")} note={d && <span className="code">{position(d.cell.latitude, d.cell.longitude)}</span>} action={<Button size="sm" variant="outline" onClick={onClose}>{t("Back to list")}</Button>} className="scroll-slim beside lg:overflow-y-auto">
       {q.error ? <p className="text-danger-text">{q.error.message}</p> : !d ? <Skeleton className="h-96" /> : (
         <>
           <div className="flex items-end justify-between gap-4">
-            <div><p className="text-xs font-semibold uppercase tracking-wider text-subtle">Predicted risk</p><p className="mt-1 text-lg"><Risk level={run.data?.risk_level ?? d.cell.risk_level} /></p></div>
-            <div className="text-right"><p className="text-xs font-semibold uppercase tracking-wider text-subtle">Confidence</p><p className="num font-hero mt-1 text-xl font-bold">{percent(run.data?.confidence ?? d.confidence)}</p></div>
+            <div><p className="text-xs font-semibold uppercase tracking-wider text-subtle">{t("Predicted risk")}</p><p className="mt-1 text-lg"><Risk level={run.data?.risk_level ?? d.cell.risk_level} /></p></div>
+            <div className="text-right"><p className="text-xs font-semibold uppercase tracking-wider text-subtle">{t("Confidence")}</p><p className="num font-hero mt-1 text-xl font-bold">{percent(run.data?.confidence ?? d.confidence)}</p></div>
           </div>
-          <Facts className="mt-2" items={[["Fire score", percent(run.data?.probability ?? d.cell.probability, 1)], ["Expected density", `${number(run.data?.expected_density ?? d.cell.expected_density, 1)} / 1,000 km²`], ["Max temperature", d.history.at(-1)?.temperature_max_c == null ? "No data" : `${number(d.history.at(-1)!.temperature_max_c, 1)} °C`], ["Relative humidity", d.cell.relative_humidity == null ? "No data" : `${number(d.cell.relative_humidity)}%`], ["Rain this month", d.cell.rainfall_mm == null ? "No data" : `${number(d.cell.rainfall_mm)} mm`], ["NDVI", `${number(d.cell.ndvi, 2)}, anomaly ${number(d.cell.ndvi_anomaly, 1)}`], ["Population", compact(d.cell.population)]]} />
-          {accounts && <Button className="mt-3 w-full" disabled={run.isPending} onClick={() => (can ? run.mutate() : open(true))}>{run.isPending ? <LoaderCircle className="animate-spin" /> : <Play />}{can ? "Run the models again" : "Sign in to run the models"}</Button>}
+          <Facts className="mt-2" items={[[t("Fire score"), percent(run.data?.probability ?? d.cell.probability, 1)], [t("Expected density"), `${number(run.data?.expected_density ?? d.cell.expected_density, 1)} / 1,000 km²`], [t("Max temperature"), d.history.at(-1)?.temperature_max_c == null ? t("No data") : `${number(d.history.at(-1)!.temperature_max_c, 1)} °C`], [t("Relative humidity"), d.cell.relative_humidity == null ? t("No data") : `${number(d.cell.relative_humidity)}%`], [t("Rain this month"), d.cell.rainfall_mm == null ? t("No data") : `${number(d.cell.rainfall_mm)} mm`], ["NDVI", `${number(d.cell.ndvi, 2)}, anomaly ${number(d.cell.ndvi_anomaly, 1)}`], [t("Population"), compact(d.cell.population)]]} />
+          {accounts && <Button className="mt-3 w-full" disabled={run.isPending} onClick={() => (can ? run.mutate() : open(true))}>{run.isPending ? <LoaderCircle className="animate-spin" /> : <Play />}{can ? t("Run the models again") : t("Sign in to run the models")}</Button>}
           {run.data && <p className="mt-2 text-xs text-subtle">Calculated in {number(run.data.duration_ms)} ms from {month(run.data.input_period)} inputs and stored as prediction #{run.data.id}.</p>}
-          <h3 className="mt-5 text-xs font-semibold uppercase tracking-wider text-subtle">What moves this prediction</h3>
-          <p className="mb-2 text-xs text-subtle">Effect on XGBoost log-odds: left (−) lowers risk, right (+) raises risk.</p>
+          <h3 className="mt-5 text-xs font-semibold uppercase tracking-wider text-subtle">{t("What moves this prediction")}</h3>
+          <p className="mb-2 text-xs text-subtle">{t("Effect on XGBoost log-odds: left (−) lowers risk, right (+) raises risk.")}</p>
           {(run.data?.factors ?? d.factors) ? <Effects items={run.data?.factors ?? d.factors!} /> : <p className="text-sm text-subtle">The inference service is not available.</p>}
           <h3 className="mb-1 mt-5 text-xs font-semibold uppercase tracking-wider text-subtle">Fire density, {monthShort(d.history.at(-36)!.period)} to {monthShort(d.history.at(-1)!.period)}</h3>
           <Chart option={chart} height={140} label="Fire density in the last 36 months" />

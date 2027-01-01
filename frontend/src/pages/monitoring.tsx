@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogTrigger, Menu, MenuCheck, MenuContent, Men
 import { useHotspots, useRegions, type HotspotFilters } from "@/hooks/queries";
 import { download } from "@/lib/api";
 import { confidence, latitude, longitude, number, RISK, stamp } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { cn, saveFile, useMediaQuery } from "@/lib/utils";
 import { useAuth } from "@/store/auth";
 import { useUi } from "@/store/ui";
@@ -40,6 +41,7 @@ const toggle = <T,>(l: T[] | undefined, v: T, on: boolean) => (on ? [...(l ?? []
 
 export default function Monitoring() {
   const [url, setUrl] = useSearchParams(), { range, focus } = useUi(), downloads = useAuth((s) => s.downloads), regions = useRegions().data;
+  const { t } = useT();
   const small = useMediaQuery("(max-width: 1023px)");
   const [f, setF] = useState<HotspotFilters>({ risk: [], intensity: [] }), [text, setText] = useState(""), [q, setQ] = useState(""), [filterOpen, setFilterOpen] = useState(false);
   const [page, setPage] = useState(1), [size, setSize] = useState(25), [sort, setSort] = useState("frp_mw"), [desc, setDesc] = useState(true), [hidden, setHidden] = useState<string[]>(["brightness", "source"]);
@@ -75,37 +77,37 @@ export default function Monitoring() {
 
   const panel = (
     <div className="grid gap-4">
-      <div><Label>World region</Label><Select label="World region" all="All regions" value={f.world_id ? String(f.world_id) : null} onChange={(v) => { set({ world_id: v ? +v : null }); if (v) setCountry(null); }} options={(regions?.world ?? []).map((r) => ({ value: String(r.id), label: r.name }))} /></div>
-      <div><Label>Country</Label><Select label="Country" all="All countries" value={country ? String(country) : null} onChange={(v) => { setCountry(v ? +v : null); if (v) set({ world_id: null }); }} options={(regions?.countries ?? []).filter((c) => !f.world_id || c.world_id === f.world_id).map((r) => ({ value: String(r.id), label: r.name }))} /></div>
+      <div><Label>{t("World region")}</Label><Select label={t("World region")} all={t("All regions")} value={f.world_id ? String(f.world_id) : null} onChange={(v) => { set({ world_id: v ? +v : null }); if (v) setCountry(null); }} options={(regions?.world ?? []).map((r) => ({ value: String(r.id), label: r.name }))} /></div>
+      <div><Label>{t("Country")}</Label><Select label={t("Country")} all={t("All countries")} value={country ? String(country) : null} onChange={(v) => { setCountry(v ? +v : null); if (v) set({ world_id: null }); }} options={(regions?.countries ?? []).filter((c) => !f.world_id || c.world_id === f.world_id).map((r) => ({ value: String(r.id), label: r.name }))} /></div>
       <div className="grid grid-cols-2 gap-3">
-        <div><Label>Satellite</Label><Select label="Satellite" all="Both" value={f.satellite ?? null} onChange={(satellite) => set({ satellite })} options={[{ value: "N20", label: "NOAA-20" }, { value: "N21", label: "NOAA-21" }]} /></div>
-        <div><Label>Time of day</Label><Select label="Time of day" all="Day and night" value={f.daynight ?? null} onChange={(daynight) => set({ daynight })} options={[{ value: "day", label: "Day" }, { value: "night", label: "Night" }]} /></div>
+        <div><Label>{t("Satellite")}</Label><Select label={t("Satellite")} all={t("Both")} value={f.satellite ?? null} onChange={(satellite) => set({ satellite })} options={[{ value: "N20", label: "NOAA-20" }, { value: "N21", label: "NOAA-21" }]} /></div>
+        <div><Label>{t("Time of day")}</Label><Select label={t("Time of day")} all={t("Day and night")} value={f.daynight ?? null} onChange={(daynight) => set({ daynight })} options={[{ value: "day", label: t("Day") }, { value: "night", label: t("Night") }]} /></div>
       </div>
       <div>
-        <Label>Confidence</Label>
-        <Select label="Confidence" all="Any stored" value={f.confidence ?? null} onChange={(v) => set({ confidence: v })} options={[{ value: "nominal_high", label: "Nominal or high" }, { value: "nominal", label: "Nominal" }, { value: "high", label: "High" }]} />
+        <Label>{t("Confidence")}</Label>
+        <Select label={t("Confidence")} all={t("Any stored")} value={f.confidence ?? null} onChange={(v) => set({ confidence: v })} options={[{ value: "nominal_high", label: t("Nominal or high") }, { value: "nominal", label: t("Nominal") }, { value: "high", label: t("High") }]} />
         <p className="mt-1 text-xs text-subtle">Historical archives combine nominal and high classes; live satellite passes separate them.</p>
       </div>
-      <fieldset><legend className="text-sm font-medium">Radiative power</legend>{INTENSITY.map(([v, l]) => <CheckRow key={v} checked={!!f.intensity?.includes(v)} onChange={(on) => set({ intensity: toggle(f.intensity, v as string, on) })}>{l}</CheckRow>)}</fieldset>
-      <fieldset><legend className="text-sm font-medium">Predicted risk</legend>{RISK.map((r, i) => <CheckRow key={r} checked={!!f.risk?.includes(i)} onChange={(on) => set({ risk: toggle(f.risk, i, on) })}><Risk level={i} /></CheckRow>)}<p className="text-xs text-subtle">Available for detections inside the 600 global sample cells.</p></fieldset>
-      <Button variant="outline" onClick={clear} disabled={!active && !text}><FilterX />Clear all filters</Button>
+      <fieldset><legend className="text-sm font-medium">{t("Radiative power")}</legend>{INTENSITY.map(([v, l]) => <CheckRow key={v} checked={!!f.intensity?.includes(v)} onChange={(on) => set({ intensity: toggle(f.intensity, v as string, on) })}>{l}</CheckRow>)}</fieldset>
+      <fieldset><legend className="text-sm font-medium">{t("Predicted risk")}</legend>{RISK.map((r, i) => <CheckRow key={r} checked={!!f.risk?.includes(i)} onChange={(on) => set({ risk: toggle(f.risk, i, on) })}><Risk level={i} /></CheckRow>)}<p className="text-xs text-subtle">Available for detections inside the 600 global sample cells.</p></fieldset>
+      <Button variant="outline" onClick={clear} disabled={!active && !text}><FilterX />{t("Clear all filters")}</Button>
     </div>
   );
 
   return (
     <>
-      <PageHeader title="Global Fire Monitoring" description="Every stored VIIRS detection. Select any row to fly to its position, or use the inspect button for full telemetry.">
+      <PageHeader title={t("Global Fire Monitoring")} description={t("Every stored VIIRS detection. Select any row to fly to its position, or use the inspect button for full telemetry.")}>
         <Dialog open={filterOpen} onOpenChange={setFilterOpen}>
           <DialogTrigger asChild>
             <Button variant={active > 0 ? "default" : "outline"} size="sm">
-              <SlidersHorizontal />Filters{active > 0 && ` (${active})`}
+              <SlidersHorizontal />{t("Filters")}{active > 0 && ` (${active})`}
             </Button>
           </DialogTrigger>
-          <DialogContent title="Filter detections" side={small ? "bottom" : "right"}>{panel}</DialogContent>
+          <DialogContent title={t("Filter detections")} side={small ? "bottom" : "right"}>{panel}</DialogContent>
         </Dialog>
         {active > 0 && (
           <Button variant="ghost" size="sm" onClick={clear}>
-            <FilterX />Reset
+            <FilterX />{t("Reset")}
           </Button>
         )}
       </PageHeader>
@@ -196,7 +198,7 @@ export default function Monitoring() {
                       {cols.map((c) => (
                         <th key={c.key} scope="col" aria-sort={sort === c.sort ? (desc ? "descending" : "ascending") : undefined} className="border-b bg-muted/35 px-3 py-1.5 text-left first:pl-4 md:first:pl-5">
                           <div className={cn("flex items-center gap-1 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-subtle", c.right && "justify-end")}>
-                            {c.label}
+                            {typeof c.label === "string" ? t(c.label) : c.label}
                             <button
                               type="button"
                               aria-label={`Sort by ${c.menuLabel}`}
@@ -244,8 +246,8 @@ export default function Monitoring() {
                 </Table>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t p-3 text-sm md:px-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-subtle">Rows</span>
-                    <Select label="Rows per page" className="h-9 pointer-coarse:h-11 w-20" value={String(size)} onChange={(v) => { setSize(+v!); setPage(1); }} options={[10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }))} />
+                    <span className="text-subtle">{t("Rows")}</span>
+                    <Select label={t("Rows")} className="h-9 pointer-coarse:h-11 w-20" value={String(size)} onChange={(v) => { setSize(+v!); setPage(1); }} options={[10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }))} />
                   </div>
                   <div className="num flex items-center gap-2">
                     <Button size="iconSm" variant="outline" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronLeft /></Button>
@@ -259,7 +261,7 @@ export default function Monitoring() {
         </Panel>
       </div>
       <Dialog open={detail != null} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent title="Detection telemetry">{detail != null && <HotspotCard id={detail} onClose={() => setDetail(null)} className="w-full p-0" />}</DialogContent>
+        <DialogContent title={t("Detection telemetry")}>{detail != null && <HotspotCard id={detail} onClose={() => setDetail(null)} className="w-full p-0" />}</DialogContent>
       </Dialog>
     </>
   );

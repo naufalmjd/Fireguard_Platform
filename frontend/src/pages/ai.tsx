@@ -6,6 +6,7 @@ import { TermTip } from "@/components/ui/overlay";
 import { useModels, usePredictionHistory } from "@/hooks/queries";
 import { API } from "@/lib/api";
 import { number, percent, position, RISK, stamp } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Model } from "@/types";
 
@@ -116,11 +117,11 @@ function Detail({ m }: { m: Model }) {
 }
 
 export default function AiAnalytics() {
-  const q = useModels(), hist = usePredictionHistory(), [code, setCode] = useState("random_forest");
+  const q = useModels(), hist = usePredictionHistory(), [code, setCode] = useState("random_forest"), { t } = useT();
   const features = useCallback((p: Palette) => { const f = (q.data?.importance.features ?? []).slice(0, 14).reverse(); return { grid: { right: 48 }, tooltip: { axisPointer: { type: "shadow" }, valueFormatter: (v: number) => number(v, 4) }, xAxis: { ...axisY(p), splitNumber: 3 }, yAxis: axisX(p, { data: f.map((x) => FEATURE[x.feature] ?? x.feature), axisLabel: { color: p.text, fontSize: 12, hideOverlap: false } }), series: [{ type: "bar", data: f.map((x) => x.mean), barWidth: "62%", itemStyle: { color: p.primary, borderRadius: [0, 4, 4, 0] }, label: { show: true, position: "right", color: p.subtle, fontSize: 12, formatter: (x: { value: number }) => number(x.value, 4) } }] }; }, [q.data]);
   return (
     <>
-      <PageHeader title="AI Analytics" description="How the six machine learning models were trained, how well they generalize, and where their limits lie." />
+      <PageHeader title={t("AI Analytics")} description={t("How the six machine learning models were trained, how well they generalize, and where their limits lie.")} />
       <Load q={q} kind="panel" height={600}>
         {(d) => {
           const m = d.models.find((x) => x.code === code) ?? d.models[0];
@@ -129,22 +130,22 @@ export default function AiAnalytics() {
               <Segmented wrap label="Model" value={m.code} onChange={setCode} options={d.models.map((x) => ({ value: x.code, label: x.name }))} className="mb-4 w-full sm:w-auto" />
               <Detail m={m} />
               <div className="mt-4 grid gap-4">
-                <Panel title="Model comparison" note="Scores are comparable only between models sharing the same task. Random Forest, XGBoost and LSTM share the same test months." flush>
-                  <Table className="mt-2" head={<><Th>Model</Th><Th>Status</Th>{["accuracy", "precision", "recall", "f1", "roc_auc", "rmse"].map((k) => <Th key={k} className="text-right">{NAMES[k]}</Th>)}<Th>Against baseline</Th></>}>
+                <Panel title={t("Model comparison")} note="Random Forest, XGBoost, LSTM" flush>
+                  <Table className="mt-2" head={<><Th>Model</Th><Th>{t("Status")}</Th>{["accuracy", "precision", "recall", "f1", "roc_auc", "rmse"].map((k) => <Th key={k} className="text-right">{NAMES[k]}</Th>)}<Th>{t("Against baseline")}</Th></>}>
                     {d.models.map((x) => (
                       <tr key={x.code} tabIndex={0} onClick={() => { setCode(x.code); scrollTo({ top: 0, behavior: "smooth" }); }} onKeyDown={(e) => e.key === "Enter" && setCode(x.code)} className={cn("cursor-pointer transition-colors hover:bg-muted/70", x.code === m.code && "bg-accent")}>
                         <Td className="whitespace-nowrap font-medium">{x.name}</Td>
                         <Td><Status value={x.status} /></Td>
                         {["accuracy", "precision", "recall", "f1", "roc_auc", "rmse"].map((k) => <Td key={k} className="text-right">{x.metrics[k] == null ? <span className="text-subtle" title="Not applicable">n/a</span> : show(k, x.metrics[k])}</Td>)}
-                        <Td className="whitespace-nowrap">{x.evaluation.comparison ? (x.evaluation.comparison.better ? <span className="font-medium text-success-text">Better</span> : <span className="text-warning-text">Not proven</span>) : <span className="text-subtle">No labels</span>}</Td>
+                        <Td className="whitespace-nowrap">{x.evaluation.comparison ? (x.evaluation.comparison.better ? <span className="font-medium text-success-text">{t("Better")}</span> : <span className="text-warning-text">{t("Not proven")}</span>) : <span className="text-subtle">{t("No labels")}</span>}</Td>
                       </tr>
                     ))}
                   </Table>
                 </Panel>
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <Panel title="Feature importance" note={`Random Forest. ${d.importance.method}, ${number(d.importance.rows)} test rows.`}><Chart option={features} height={400} label="Feature importance" /></Panel>
-                  <Panel title="Prediction history" note="Live inference requests executed on this server" flush>
-                    <Load q={hist} kind="table" height={300} empty={(h) => !h.length && <Empty title="No predictions requested yet">Open Fire Risk Prediction, select a sample cell, and run the models.</Empty>}>
+                  <Panel title={t("Feature importance")} note={`Random Forest — ${number(d.importance.rows)}`}><Chart option={features} height={400} label={t("Feature importance")} /></Panel>
+                  <Panel title={t("Prediction history")} flush>
+                    <Load q={hist} kind="table" height={300} empty={(h) => !h.length && <Empty title={t("No predictions requested yet")}>Fire Risk Prediction</Empty>}>
                       {(h) => (
                         <Table className="mt-2 max-h-[400px] overflow-y-auto" head={<><Th>Time</Th><Th>Cell</Th><Th>Result</Th><Th className="text-right">ms</Th></>}>
                           {h.map((x) => (

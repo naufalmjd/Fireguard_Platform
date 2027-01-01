@@ -11,6 +11,7 @@ import { Input, Label } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/overlay";
 import { useBoundaries, useCells, usePoints, useRegions, type HotspotFilters } from "@/hooks/queries";
 import { number, percent, position, RISK } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { cn, parseCoordinates } from "@/lib/utils";
 import { useUi, type BaseMap } from "@/store/ui";
 import type { Cell, Point } from "@/types";
@@ -56,7 +57,7 @@ export function Legend({ children, className }: { children: ReactNode; className
 }
 
 export function GoTo({ onGo, onRegion }: { onGo: (lat: number, lon: number) => void; onRegion: (iso3: string) => void }) {
-  const [open, setOpen] = useState(false), [error, setError] = useState(""), regions = useRegions().data;
+  const [open, setOpen] = useState(false), [error, setError] = useState(""), regions = useRegions().data, { t } = useT();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const c = parseCoordinates(String(new FormData(e.currentTarget).get("xy")));
@@ -65,10 +66,10 @@ export function GoTo({ onGo, onRegion }: { onGo: (lat: number, lon: number) => v
   }
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); setError(""); }}>
-      <PopoverTrigger asChild><Button variant="outline" size="sm" className="bg-raised"><LocateFixed />Go to</Button></PopoverTrigger>
+      <PopoverTrigger asChild><Button variant="outline" size="sm" className="bg-raised"><LocateFixed />{t("Go to")}</Button></PopoverTrigger>
       <PopoverContent align="start" className="w-72">
-        <form onSubmit={submit}><Label htmlFor="xy">Coordinates</Label><div className="flex gap-2"><Input id="xy" name="xy" placeholder="-2.5, 113.9" className="code" aria-invalid={!!error} /><Button type="submit">Go</Button></div>{error && <p role="alert" className="mt-1.5 text-sm text-danger-text">{error}</p>}</form>
-        <Label className="mt-4">Country</Label><Select label="Choose a country" value={null} onChange={(v) => { if (v) { onRegion(v); setOpen(false); } }} options={(regions?.countries ?? []).map((c) => ({ value: c.iso3, label: c.name }))} />
+        <form onSubmit={submit}><Label htmlFor="xy">{t("Coordinates")}</Label><div className="flex gap-2"><Input id="xy" name="xy" placeholder="-2.5, 113.9" className="code" aria-invalid={!!error} /><Button type="submit">{t("Go to")}</Button></div>{error && <p role="alert" className="mt-1.5 text-sm text-danger-text">{error}</p>}</form>
+        <Label className="mt-4">{t("Country")}</Label><Select label={t("Choose a country")} value={null} onChange={(v) => { if (v) { onRegion(v); setOpen(false); } }} options={(regions?.countries ?? []).map((c) => ({ value: c.iso3, label: c.name }))} />
       </PopoverContent>
     </Popover>
   );
@@ -79,6 +80,7 @@ export function FireMap({ filters = {}, className, selected, onSelect, onCountry
   focus?: { latitude: number; longitude: number; zoom?: number; key: number } | null; initial?: Partial<LayerState>; mode?: "power" | "risk";
 }) {
   const { baseMap, setBaseMap, dark: theme } = useUi(), dark = baseMap === "auto" ? theme : baseMap !== "light", [on, setOn] = useState<LayerState>({ hotspots: true, cells: false, low: false, heat: false, borders: true, labels: true, ...initial });
+  const { t } = useT();
   const pts = usePoints(filters, on.hotspots), cells = useCells().data, world = useBoundaries().data;
   const [zoom, setZoom] = useState(1), [own, setOwn] = useState<{ latitude: number; longitude: number; zoom?: number; key: number } | null>(null), [picked, setPicked] = useState<{ kind: "hotspot"; id: number; latitude: number; longitude: number } | { kind: "cell"; cell: Cell } | null>(null);
   const [span, setSpan] = useState<[number, number] | null>(null), [playing, setPlaying] = useState(false), [box, setBox] = useState<{ box: [number, number, number, number]; key: string } | null>(null);
@@ -149,22 +151,22 @@ export function FireMap({ filters = {}, className, selected, onSelect, onCountry
         tooltip={(i) => (i.layer?.id === "cells" ? `${(i.object as Cell).country}\nPredicted risk: ${RISK[(i.object as Cell).risk_level ?? 0]}` : i.layer?.id === "hotspots" ? `${number((i.object as Point)[3], 1)} MW\nSelect for details` : null)}>
         <div className="absolute left-3 right-3 top-3 z-10 flex flex-wrap items-start gap-2">
           <Popover>
-            <PopoverTrigger asChild><Button variant="outline" size="sm" className="bg-raised"><Layers />Layers</Button></PopoverTrigger>
+            <PopoverTrigger asChild><Button variant="outline" size="sm" className="bg-raised"><Layers />{t("Layers")}</Button></PopoverTrigger>
             <PopoverContent align="start" className="w-72">
-              <Label>Base map</Label>
-              <Select label="Base map" value={baseMap} onChange={(v) => setBaseMap(v as BaseMap)} options={[{ value: "auto", label: "Follow theme" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "satellite", label: "Satellite, NASA Blue Marble" }, { value: "terrain", label: "Terrain and sea floor" }]} />
-              <p className="mb-0.5 mt-4 text-sm font-medium">Show</p>
-              {([["hotspots", "Fire detections"], ["cells", "Predicted risk, Moderate and above"], ["low", "Include low-risk cells"], ["heat", "Fire risk heatmap"], ["borders", "Country borders"], ["labels", "Country names"]] as const).map(([k, l]) => <CheckRow key={k} className={k === "low" ? "ml-6" : ""} checked={on[k]} onChange={(v) => setOn((s) => ({ ...s, [k]: v, ...(k === "low" && v ? { cells: true } : {}) }))}>{l}</CheckRow>)}
+              <Label>{t("Base map")}</Label>
+              <Select label={t("Base map")} value={baseMap} onChange={(v) => setBaseMap(v as BaseMap)} options={[{ value: "auto", label: t("Follow theme") }, { value: "light", label: t("Light") }, { value: "dark", label: t("Dark") }, { value: "satellite", label: t("Satellite, NASA Blue Marble") }, { value: "terrain", label: t("Terrain and sea floor") }]} />
+              <p className="mb-0.5 mt-4 text-sm font-medium">{t("Show")}</p>
+              {([["hotspots", "Fire detections"], ["cells", "Predicted risk, Moderate and above"], ["low", "Include low-risk cells"], ["heat", "Fire risk heatmap"], ["borders", "Country borders"], ["labels", "Country names"]] as const).map(([k, l]) => <CheckRow key={k} className={k === "low" ? "ml-6" : ""} checked={on[k]} onChange={(v) => setOn((s) => ({ ...s, [k]: v, ...(k === "low" && v ? { cells: true } : {}) }))}>{t(l)}</CheckRow>)}
             </PopoverContent>
           </Popover>
           <GoTo onGo={(latitude, longitude) => setOwn({ latitude, longitude, zoom: 6, key: Date.now() })} onRegion={(iso) => { zoomTo(iso); onCountry?.(iso); }} />
           <span role="status" className="ml-auto rounded-md border bg-raised px-3 py-1.5 text-xs font-medium sm:text-sm max-sm:hidden short:hidden">
-            {!on.hotspots ? "Detections hidden" : pts.isPending ? "Loading detections..." : pts.isError ? "Detections unavailable" : `${number(shown.length)} detections${pts.data!.total > rows!.length ? ` of ${number(pts.data!.total)} (strongest)` : ""}`}
+            {!on.hotspots ? t("Detections hidden") : pts.isPending ? t("Loading detections...") : pts.isError ? t("Detections unavailable") : `${number(shown.length)} ${t("Detections").toLowerCase()}${pts.data!.total > rows!.length ? ` / ${number(pts.data!.total)}` : ""}`}
           </span>
         </div>
         <Legend>
-          {on.hotspots && mode === "power" && <div className="flex items-center gap-2"><span>Detections<span className="max-sm:hidden short:hidden">, radiative power</span></span><span className="text-subtle">Low</span><span className="h-2 w-14 rounded-sm sm:w-22" style={{ background: frpScale(dark) }} /><span className="text-subtle">High</span></div>}
-          {(on.cells || on.heat || mode === "risk") && <div className="mt-0.5 flex flex-wrap gap-x-3">{on.cells && <span>Predicted</span>}{RISK.map((r, i) => (i || on.low || on.heat || mode === "risk") && <span key={r} className="flex items-center gap-1.5">{on.cells ? <RiskRing level={i} /> : <RiskDot level={i} />}{r}</span>)}</div>}
+          {on.hotspots && mode === "power" && <div className="flex items-center gap-2"><span>{t("Detections")}<span className="max-sm:hidden short:hidden">, {t("Radiative power").toLowerCase()}</span></span><span className="text-subtle">{t("Low")}</span><span className="h-2 w-14 rounded-sm sm:w-22" style={{ background: frpScale(dark) }} /><span className="text-subtle">{t("High")}</span></div>}
+          {(on.cells || on.heat || mode === "risk") && <div className="mt-0.5 flex flex-wrap gap-x-3">{on.cells && <span>{t("Predicted")}</span>}{RISK.map((r, i) => (i || on.low || on.heat || mode === "risk") && <span key={r} className="flex items-center gap-1.5">{on.cells ? <RiskRing level={i} /> : <RiskDot level={i} />}{t(r)}</span>)}</div>}
         </Legend>
       </MapView>
       {on.hotspots && last > 0 && (
@@ -180,17 +182,18 @@ export function FireMap({ filters = {}, className, selected, onSelect, onCountry
 }
 
 export function CellCard({ cell: c, onClose }: { cell: Cell; onClose: () => void }) {
+  const { t } = useT();
   return (
     <div className="w-[min(80vw,295px)] p-4">
       <div className="flex items-start justify-between gap-3">
         <div><p className="font-semibold">{c.country}</p><p className="code text-subtle">{position(c.latitude, c.longitude)}</p></div>
-        <button type="button" onClick={onClose} aria-label="Close details" className="-mr-1.5 -mt-1.5 reach grid size-9 shrink-0 place-items-center rounded-md text-subtle transition-colors hover:bg-muted hover:text-foreground"><X className="size-4" /></button>
+        <button type="button" onClick={onClose} aria-label={t("Close")} className="-mr-1.5 -mt-1.5 reach grid size-9 shrink-0 place-items-center rounded-md text-subtle transition-colors hover:bg-muted hover:text-foreground"><X className="size-4" /></button>
       </div>
       <dl className="mt-2 text-sm [&>div]:flex [&>div]:justify-between [&>div]:gap-3 [&>div]:border-b [&>div]:py-1.5 [&>div:last-child]:border-0 [&_dt]:text-xs [&_dt]:font-medium [&_dt]:uppercase [&_dt]:tracking-wide [&_dt]:text-subtle [&_dd]:font-medium">
-        <div><dt>Predicted risk</dt><dd className="flex items-center gap-2"><RiskDot level={c.risk_level ?? 0} />{RISK[c.risk_level ?? 0]}</dd></div>
-        <div><dt>Model score</dt><dd>{percent(c.probability)}</dd></div>
-        <div><dt>Expected density</dt><dd>{number(c.expected_density, 1)} / 1,000 km²</dd></div>
-        <div><dt>Population</dt><dd>{number(c.population)}</dd></div>
+        <div><dt>{t("Predicted risk")}</dt><dd className="flex items-center gap-2"><RiskDot level={c.risk_level ?? 0} />{t(RISK[c.risk_level ?? 0])}</dd></div>
+        <div><dt>{t("Model score")}</dt><dd>{percent(c.probability)}</dd></div>
+        <div><dt>{t("Expected density")}</dt><dd>{number(c.expected_density, 1)} / 1,000 km²</dd></div>
+        <div><dt>{t("Population")}</dt><dd>{number(c.population)}</dd></div>
       </dl>
     </div>
   );

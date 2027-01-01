@@ -13,6 +13,7 @@ import { Segmented, Slider } from "@/components/ui/controls";
 import { TermTip } from "@/components/ui/overlay";
 import { useCells, useOverview, useVegetation } from "@/hooks/queries";
 import { month, number, percent, RISK } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { DEFAULT_THRESHOLDS, inRange, useUi, type Thresholds } from "@/store/ui";
 import type { Cell } from "@/types";
 
@@ -23,28 +24,29 @@ const mix = (a: number[], b: number[], t: number) => a.map((x, i) => Math.round(
 const diverge = (v: number, span: number) => { const t = Math.max(-1, Math.min(1, v / span)), mid = [203, 213, 225]; return t < 0 ? mix(mid, [194, 94, 20], -t) : mix(mid, [15, 118, 122], t); };
 
 export function ThresholdEditor() {
-  const { thresholds: t, setThresholds } = useUi();
+  const { thresholds: thresh, setThresholds } = useUi(), { t } = useT();
   return (
     <div>
-      <Slider min={0} max={0.9} step={0.05} value={[t.bare, t.sparse, t.moderate]} onChange={([bare, sparse, moderate]) => setThresholds({ bare, sparse, moderate })} labels={["Upper limit of bare", "Upper limit of sparse", "Upper limit of moderate"]} />
+      <Slider min={0} max={0.9} step={0.05} value={[thresh.bare, thresh.sparse, thresh.moderate]} onChange={([bare, sparse, moderate]) => setThresholds({ bare, sparse, moderate })} labels={["Upper limit of bare", "Upper limit of sparse", "Upper limit of moderate"]} />
       <ul className="num mt-2.5 grid gap-1.5 text-sm">
         {CLASSES.map((c, i) => {
-          const lim = [null, t.bare, t.sparse, t.moderate, null];
+          const lim = [null, thresh.bare, thresh.sparse, thresh.moderate, null];
           return (
             <li key={c} className="flex items-center gap-2">
               <span className="size-2.5 rounded-[3px] ring-1 ring-inset ring-black/15" style={{ background: TONES[i] }} />
-              {c}
+              {t(c)}
               <span className="code ml-auto text-subtle">{i === 0 ? `< ${number(lim[1], 2)}` : i === 3 ? `>= ${number(lim[3], 2)}` : `${number(lim[i], 2)}–${number(lim[i + 1], 2)}`}</span>
             </li>
           );
         })}
       </ul>
-      <Button size="sm" variant="outline" className="mt-3" onClick={() => setThresholds(DEFAULT_THRESHOLDS)}>Restore defaults</Button>
+      <Button size="sm" variant="outline" className="mt-3" onClick={() => setThresholds(DEFAULT_THRESHOLDS)}>{t("Restore defaults")}</Button>
     </div>
   );
 }
 
 export default function VegetationPage() {
+  const { t: tr } = useT();
   const [url, setUrl] = useSearchParams();
   const region = url.get("region") ? Number(url.get("region")) : null;
   const setRegion = (r: number | null) => setUrl(r != null ? { region: String(r) } : {}, { replace: true });
@@ -72,25 +74,25 @@ export default function VegetationPage() {
   return (
     <>
       <PageHeader
-        title="Vegetation Analysis"
-        description={<>Vegetation greenness from {sensor} <TermTip term="NDVI" explanation="Normalized Difference Vegetation Index (-1 to +1) measures live green canopy density from red and near-infrared reflectance." />, {month(v.data?.period)}. {v.data && !v.data.evi_available ? "EVI is not part of this dataset." : ""}</>}
+        title={tr("Vegetation Analysis")}
+        description={<>{sensor} <TermTip term="NDVI" explanation="Normalized Difference Vegetation Index (-1 to +1) measures live green canopy density from red and near-infrared reflectance." /> — {month(v.data?.period)}.</>}
       >
         <div className="w-full sm:w-56"><RegionSelect cellsOnly value={region} onChange={setRegion} /></div>
       </PageHeader>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] short:grid-cols-[minmax(0,1fr)_270px] short:gap-3">
         <Panel flush className="overflow-hidden">
           <MapView label="Vegetation map" className="stage" layers={layers} base={baseMap === "satellite" || baseMap === "terrain" ? "auto" : baseMap} bounds={box} onZoom={setZoom} tooltip={(i) => (i.layer?.id === "veg" ? `${(i.object as Cell).country}\nNDVI ${number((i.object as Cell).ndvi, 2)}, anomaly ${number((i.object as Cell).ndvi_anomaly, 1)}\nCondition index ${number((i.object as Cell).condition_index)}` : null)}>
-            <div className="absolute left-3 right-3 top-3 z-10"><Segmented label="Map value" value={view} onChange={setView} options={[{ value: "class", label: "NDVI class" }, { value: "anomaly", label: "Anomaly" }, { value: "condition", label: "Condition" }]} /></div>
-            <Legend>{view === "class" ? <div className="flex flex-wrap gap-x-3">{CLASSES.map((c, i) => <span key={c} className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px]" style={{ background: TONES[i] }} />{c}</span>)}</div> : <div className="flex items-center gap-2"><span>{view === "anomaly" ? "Below normal" : "Lowest since 2015"}</span><span className="h-2 w-20 rounded-sm bg-[linear-gradient(90deg,#c25e14,#cbd5e1,#0f767a)]" /><span>{view === "anomaly" ? "Above normal" : "Highest"}</span></div>}</Legend>
+            <div className="absolute left-3 right-3 top-3 z-10"><Segmented label="Map value" value={view} onChange={setView} options={[{ value: "class", label: tr("NDVI class") }, { value: "anomaly", label: tr("Anomaly") }, { value: "condition", label: tr("Condition") }]} /></div>
+            <Legend>{view === "class" ? <div className="flex flex-wrap gap-x-3">{CLASSES.map((c, i) => <span key={c} className="flex items-center gap-1.5"><span className="size-2.5 rounded-[3px]" style={{ background: TONES[i] }} />{tr(c)}</span>)}</div> : <div className="flex items-center gap-2"><span>{view === "anomaly" ? tr("Below normal") : tr("Lowest since 2015")}</span><span className="h-2 w-20 rounded-sm bg-[linear-gradient(90deg,#c25e14,#cbd5e1,#0f767a)]" /><span>{view === "anomaly" ? tr("Above normal") : tr("Highest")}</span></div>}</Legend>
           </MapView>
         </Panel>
         <div className="grid content-start gap-4">
-          <Panel title="Class limits" note="Adjust NDVI thresholds for your biome. The map and distribution update live."><ThresholdEditor /></Panel>
-          <Panel title="Class distribution" note={`${items.length} sample cells`}>
+          <Panel title={tr("Class limits")} note="NDVI"><ThresholdEditor /></Panel>
+          <Panel title={tr("Class distribution")} note={`${items.length}`}>
             <ul className="num grid gap-2.5 text-sm">
               {CLASSES.map((c, i) => (
                 <li key={c}>
-                  <div className="flex justify-between"><span>{c}</span><span className="font-medium">{counts[i]} <span className="font-normal text-subtle">({percent(items.length ? counts[i] / items.length : 0)})</span></span></div>
+                  <div className="flex justify-between"><span>{tr(c)}</span><span className="font-medium">{counts[i]} <span className="font-normal text-subtle">({percent(items.length ? counts[i] / items.length : 0)})</span></span></div>
                   <div className="mt-1 h-2 rounded-[3px] bg-muted"><div className="h-full rounded-[3px] transition-[width] duration-200" style={{ width: `${items.length ? (100 * counts[i]) / items.length : 0}%`, background: TONES[i] }} /></div>
                 </li>
               ))}
@@ -99,10 +101,10 @@ export default function VegetationPage() {
         </div>
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel title="NDVI over time" note={v.data?.region}><Load q={v} kind="chart">{() => <Chart option={history} label="Mean NDVI by month" />}</Load></Panel>
-        <Panel title="Departure from normal" note={`Standard deviations from the 2015–2021 mean of the same month. ${sensor === "MODIS" ? "Terra's orbit has drifted since 2022, so part of the recent rise may come from sensor drift." : "Values after October 2026 come from NOAA-21, scaled to match Suomi NPP."}`}><Load q={v} kind="chart">{() => <Chart option={anomaly} label="NDVI anomaly by month" />}</Load></Panel>
-        <Panel title="World regions compared" note="Condition index: 0 is the lowest and 100 the highest NDVI since 2015 for this month."><Load q={v} kind="chart" height={300}>{() => <Chart option={compare} height={300} label="Condition index by region" />}</Load></Panel>
-        <Panel title="Vegetation, weather and fire risk" note="Each point is one sample cell"><Load q={cells} kind="chart" height={300}>{() => <Chart option={relation} height={300} label="NDVI anomaly against air dryness by risk level" />}</Load></Panel>
+        <Panel title={tr("NDVI over time")} note={v.data?.region}><Load q={v} kind="chart">{() => <Chart option={history} label={tr("NDVI over time")} />}</Load></Panel>
+        <Panel title={tr("Departure from normal")} note="2015–2021 baseline"><Load q={v} kind="chart">{() => <Chart option={anomaly} label={tr("Departure from normal")} />}</Load></Panel>
+        <Panel title={tr("World regions compared")} note="Condition index (0–100)"><Load q={v} kind="chart" height={300}>{() => <Chart option={compare} height={300} label={tr("World regions compared")} />}</Load></Panel>
+        <Panel title={tr("Vegetation, weather and fire risk")} note="VPD vs NDVI"><Load q={cells} kind="chart" height={300}>{() => <Chart option={relation} height={300} label={tr("Vegetation, weather and fire risk")} />}</Load></Panel>
       </div>
       {cells.data && (
         <Callout tone="info" className="mt-4">

@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/overlay";
 import { useBoundaries, useCells, useClusters, usePoints, useRegions, useStats } from "@/hooks/queries";
 import { month, number } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { useMediaQuery } from "@/lib/utils";
 import { useUi } from "@/store/ui";
 import type { Point } from "@/types";
@@ -48,6 +49,7 @@ function Mounted({ onMount }: { onMount: () => void }) { useEffect(onMount, []);
 class Guard extends Component<{ children: ReactNode; fallback: ReactNode }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? this.props.fallback : this.props.children; } }
 
 export default function Globe() {
+  const { t } = useT();
   const small = useMediaQuery("(max-width: 767px)"), weak = small || (navigator.hardwareConcurrency ?? 8) <= 4;
   const [on, setOn] = useState({ hotspots: true, activity: true, risk: false, clouds: true, atmosphere: true, borders: true, labels: true, orbits: false }), [light, setLight] = useState<Light>("live"), [quality, setQuality] = useState<"auto" | "high" | "low">("auto"), [dpr, setDpr] = useState(weak ? 1.25 : 1.75), [lost, setLost] = useState(false), [loaded, setLoaded] = useState(false);
   const [target, setTarget] = useState<Target | null>(null), [spin, setSpin] = useState(!reduceMotion), [country, setCountry] = useState<string | null>(null), [hotspot, setHotspot] = useState<number | null>(null), controls = useRef<Controls>(null), focus = useUi((s) => s.focus);
@@ -98,18 +100,18 @@ export default function Globe() {
   const high = quality === "high" || (quality === "auto" && !weak);
   const layers = (
     <div className="grid gap-4">
-      <div><Label>Region</Label><Select label="Choose a region" value={null} onChange={(v) => { if (v) { setCountry(null); setHotspot(null); go(...REGIONS[v], 2.2); } }} options={Object.keys(REGIONS).map((r) => ({ value: r, label: r }))} /></div>
-      <div><Label>Country</Label><Select label="Choose a country" all="None selected" value={country} onChange={pickCountry} options={(regions?.countries ?? []).map((c) => ({ value: c.iso3, label: c.name }))} /></div>
-      <div><Label>Light</Label><Segmented label="Light" className="w-full" value={light} onChange={setLight} options={[{ value: "live", label: "Sun now" }, { value: "day", label: "Day" }, { value: "night", label: "Night" }]} /></div>
-      <fieldset><legend className="text-sm font-medium">Show</legend>{([["hotspots", "Fire detections"], ["activity", "Fire activity particles"], ["risk", "Predicted risk"], ["clouds", "Clouds"], ["atmosphere", "Atmosphere"], ["borders", "Country borders"], ["labels", "Region names"], ["orbits", "Satellite orbits"]] as const).map(([k, l]) => <CheckRow key={k} checked={on[k]} onChange={(v) => setOn((s) => ({ ...s, [k]: v }))}>{l}</CheckRow>)}</fieldset>
-      <div><Label>Detail</Label><Segmented label="Detail" className="w-full" value={quality} onChange={setQuality} options={[{ value: "auto", label: "Auto" }, { value: "high", label: "High" }, { value: "low", label: "Low" }]} /></div>
+      <div><Label>{t("Region")}</Label><Select label={t("Choose a region")} value={null} onChange={(v) => { if (v) { setCountry(null); setHotspot(null); go(...REGIONS[v], 2.2); } }} options={Object.keys(REGIONS).map((r) => ({ value: r, label: r }))} /></div>
+      <div><Label>{t("Country")}</Label><Select label={t("Choose a country")} all={t("All countries")} value={country} onChange={pickCountry} options={(regions?.countries ?? []).map((c) => ({ value: c.iso3, label: c.name }))} /></div>
+      <div><Label>{t("Light")}</Label><Segmented label={t("Light")} className="w-full" value={light} onChange={setLight} options={[{ value: "live", label: t("Sun now") }, { value: "day", label: t("Day") }, { value: "night", label: t("Night") }]} /></div>
+      <fieldset><legend className="text-sm font-medium">{t("Show")}</legend>{([["hotspots", "Fire detections"], ["activity", "Fire activity particles"], ["risk", "Predicted risk"], ["clouds", "Clouds"], ["atmosphere", "Atmosphere"], ["borders", "Country borders"], ["labels", "Region names"], ["orbits", "Satellite orbits"]] as const).map(([k, l]) => <CheckRow key={k} checked={on[k]} onChange={(v) => setOn((s) => ({ ...s, [k]: v }))}>{t(l)}</CheckRow>)}</fieldset>
+      <div><Label>{t("Detail")}</Label><Segmented label={t("Detail")} className="w-full" value={quality} onChange={setQuality} options={[{ value: "auto", label: t("Auto") }, { value: "high", label: t("High") }, { value: "low", label: t("Low") }]} /></div>
     </div>
   );
   const flat = <Panel flush className="overflow-hidden"><p className="border-b px-5 py-3 text-sm">This device cannot draw the 3D globe, so the flat map is shown instead.</p><FireMap className="h-[70vh]" initial={{ cells: true }} /></Panel>;
-  if (!hasWebGL || lost) return <><PageHeader title="3D Earth" description="Fire detections on the globe." />{flat}</>;
+  if (!hasWebGL || lost) return <><PageHeader title={t("3D Earth")} description="Fire detections on the globe." />{flat}</>;
   return (
     <>
-      <PageHeader title="3D Earth" description="Turn the globe, zoom in, and select a detection or a country. All markers come from the same live detections as the flat map." />
+      <PageHeader title={t("3D Earth")} description={t("Turn the globe, zoom in, and select a detection or a country. All markers come from the same live detections as the flat map.")} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_310px]">
         <div className="relative h-[calc(100dvh-280px)] min-h-[360px] overflow-hidden rounded-xl bg-[radial-gradient(circle_at_50%_45%,#18243c,#090e1a_74%)] ring-1 ring-inset ring-black/15 dark:ring-white/10 md:h-[68dvh] lg:h-[calc(100dvh-190px)] short:h-[calc(100dvh-96px)] short:min-h-[220px]">
           <Guard fallback={flat}>
@@ -136,8 +138,8 @@ export default function Globe() {
           {!(hotspot != null || info) && (
             <div className="absolute bottom-3 right-3 z-10 lg:hidden">
               <Dialog>
-                <DialogTrigger asChild><Button variant="outline" className="bg-raised"><SlidersHorizontal />Layers & places</Button></DialogTrigger>
-                <DialogContent title="Layers and places" side={small ? "bottom" : "right"}>{layers}</DialogContent>
+                <DialogTrigger asChild><Button variant="outline" className="bg-raised"><SlidersHorizontal />{t("Layers & places")}</Button></DialogTrigger>
+                <DialogContent title={t("Layers and places")} side={small ? "bottom" : "right"}>{layers}</DialogContent>
               </Dialog>
             </div>
           )}
@@ -164,7 +166,7 @@ export default function Globe() {
           )}
           {(on.risk || on.orbits) && <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[calc(100%-24px)] float rounded-lg border bg-raised px-3 py-2 text-xs sm:text-sm">{on.risk && <RiskScale />}{on.orbits && <p className={on.risk ? "mt-1" : ""}>Orbits of NOAA-20 and NOAA-21 are schematic and do not represent live telemetry.</p>}</div>}
         </div>
-        <Panel title="Layers and places" note={cells.data ? `Risk forecast for ${month(cells.data.forecast_period)}` : undefined} className="self-start max-lg:hidden">{layers}</Panel>
+        <Panel title={t("Layers and places")} note={cells.data ? `${t("Predicted risk")} — ${month(cells.data.forecast_period)}` : undefined} className="self-start max-lg:hidden">{layers}</Panel>
       </div>
       <p className="mt-3 flex items-center gap-2 text-sm text-subtle"><Box className="size-4 shrink-0" />Earth textures: Solar System Scope, CC BY 4.0, resized. The cloud layer is an illustration, not current weather.</p>
       {pts.isError && <Empty title="Detections could not be loaded">{pts.error.message}</Empty>}

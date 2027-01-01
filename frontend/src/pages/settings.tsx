@@ -11,6 +11,7 @@ import { ConfirmDialog, Dialog, DialogContent, DialogTrigger } from "@/component
 import { useSources, useUsers } from "@/hooks/queries";
 import { send } from "@/lib/api";
 import { day, number } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { playAlertChime, type SoundMode } from "@/lib/sound";
 import { useAuth, useCan } from "@/store/auth";
 import { useUi, type BaseMap, type Theme } from "@/store/ui";
@@ -136,20 +137,25 @@ function Sources() {
 
 export default function SettingsPage() {
   const { theme, setTheme, baseMap, setBaseMap, soundAlerts, setSoundAlerts, thresholds } = useUi();
+  const { t, lang, setLang } = useT();
   const { user, signOut, setDialog, accounts } = useAuth(), admin = useCan("admin"), [confirmOut, setConfirmOut] = useState(false);
   const changeSound = (m: SoundMode) => { setSoundAlerts(m); if (m !== "off") playAlertChime(m === "errors" ? "error" : "event", true); };
 
   return (
     <>
-      <PageHeader title="Settings" description={accounts ? "Display and audio preferences stay in this browser. Accounts and data sources apply server-wide." : "Preferences below are saved locally in this browser."} />
+      <PageHeader title={t("Settings")} description={accounts ? "Display, language, and audio preferences stay in this browser. Accounts and data sources apply server-wide." : "Preferences below are saved locally in this browser."} />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Display & notifications">
+        <Panel title={t("Display & notifications")}>
           <div className="grid gap-5">
-            <div><Label>Theme</Label><Segmented label="Theme" value={theme} onChange={(v: Theme) => setTheme(v)} options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "system", label: "Match device" }]} /></div>
-            <div className="max-w-xs"><Label>Default base map</Label><Select label="Base map" value={baseMap} onChange={(v) => setBaseMap(v as BaseMap)} options={[{ value: "auto", label: "Follow theme" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "satellite", label: "Satellite" }, { value: "terrain", label: "Terrain" }]} /></div>
             <div>
-              <Label>Operational audio alerts</Label>
-              <Segmented label="Operational audio alerts" value={soundAlerts} onChange={changeSound} options={[{ value: "off", label: "Muted" }, { value: "errors", label: "Critical errors" }, { value: "all", label: "All live events" }]} />
+              <Label>{t("Language")}</Label>
+              <Segmented label={t("Language")} value={lang} onChange={setLang} options={[{ value: "en", label: "English (EN)" }, { value: "id", label: "Bahasa Indonesia (ID)" }]} />
+            </div>
+            <div><Label>{t("Theme")}</Label><Segmented label={t("Theme")} value={theme} onChange={(v: Theme) => setTheme(v)} options={[{ value: "light", label: t("Light") }, { value: "dark", label: t("Dark") }, { value: "system", label: t("Match device") }]} /></div>
+            <div className="max-w-xs"><Label>{t("Default base map")}</Label><Select label={t("Base map")} value={baseMap} onChange={(v) => setBaseMap(v as BaseMap)} options={[{ value: "auto", label: t("Follow theme") }, { value: "light", label: t("Light") }, { value: "dark", label: t("Dark") }, { value: "satellite", label: "Satellite" }, { value: "terrain", label: "Terrain" }]} /></div>
+            <div>
+              <Label>{t("Operational audio alerts")}</Label>
+              <Segmented label={t("Operational audio alerts")} value={soundAlerts} onChange={changeSound} options={[{ value: "off", label: t("Muted") }, { value: "errors", label: t("Critical errors") }, { value: "all", label: t("All live events") }]} />
               <p className="mt-1.5 text-xs text-subtle">Synthesizes a soft chime when the live WebSocket channel reports service errors or new satellite updates (throttled to once every 30 seconds).</p>
             </div>
           </div>
@@ -157,40 +163,40 @@ export default function SettingsPage() {
 
         <div className="grid content-start gap-4">
           {accounts && (
-            <Panel title="Your account">
+            <Panel title={t("Your account")}>
               {user ? (
                 <>
-                  <Facts items={[["Name", user.full_name || "Not set"], ["Email", user.email], ["Role", ROLES.find((r) => r.value === user.role)!.label]]} />
-                  <Button variant="outline" size="sm" className="mt-3" onClick={() => setConfirmOut(true)}>Sign out</Button>
+                  <Facts items={[[t("Name"), user.full_name || "—"], [t("Email"), user.email], [t("Role"), ROLES.find((r) => r.value === user.role)!.label]]} />
+                  <Button variant="outline" size="sm" className="mt-3" onClick={() => setConfirmOut(true)}>{t("Sign out")}</Button>
                 </>
               ) : (
                 <>
-                  <p className="text-sm text-subtle">You are browsing as a public viewer. Sign in to run models, compare clusters, and generate reports.</p>
-                  <Button size="sm" className="mt-3" onClick={() => setDialog(true)}>Sign in</Button>
+                  <p className="text-sm text-subtle">{t("Sign in with an authorized account to run predictions, cluster comparisons, and reports.")}</p>
+                  <Button size="sm" className="mt-3" onClick={() => setDialog(true)}>{t("Sign in")}</Button>
                 </>
               )}
             </Panel>
           )}
 
-          <Panel title="Domain thresholds" note="NDVI vegetation class boundaries">
+          <Panel title={t("Domain thresholds")} note="NDVI">
             <p className="text-sm text-subtle">
-              Current limits: <span className="code text-foreground">Bare &lt; {number(thresholds.bare, 2)}</span> · <span className="code text-foreground">Sparse &lt; {number(thresholds.sparse, 2)}</span> · <span className="code text-foreground">Moderate &lt; {number(thresholds.moderate, 2)}</span>
+              <span className="code text-foreground">Bare &lt; {number(thresholds.bare, 2)}</span> · <span className="code text-foreground">Sparse &lt; {number(thresholds.sparse, 2)}</span> · <span className="code text-foreground">Moderate &lt; {number(thresholds.moderate, 2)}</span>
             </p>
             <Button asChild variant="outline" size="sm" className="mt-3">
-              <Link to="/vegetation"><Leaf />Adjust live on Vegetation Analysis<ArrowRight /></Link>
+              <Link to="/vegetation"><Leaf />{t("Adjust live on Vegetation Analysis")}<ArrowRight /></Link>
             </Button>
           </Panel>
         </div>
 
-        {admin ? <div className="lg:col-span-2"><Sources /></div> : accounts && <Panel title="Administration" className="lg:col-span-2"><Gate role="admin">{null}</Gate></Panel>}
+        {admin ? <div className="lg:col-span-2"><Sources /></div> : accounts && <Panel title={t("Administration")} className="lg:col-span-2"><Gate role="admin">{null}</Gate></Panel>}
         {admin && <div className="lg:col-span-2"><Users /></div>}
       </div>
       <ConfirmDialog
         open={confirmOut}
         onOpenChange={setConfirmOut}
-        title="Sign out of FireGuard?"
-        description={user ? `You will be signed out of ${user.email} on this browser.` : ""}
-        confirmLabel="Sign out"
+        title={t("Sign out of FireGuard?")}
+        description={user ? user.email : ""}
+        confirmLabel={t("Sign out")}
         danger
         onConfirm={() => { setConfirmOut(false); signOut(); }}
       />

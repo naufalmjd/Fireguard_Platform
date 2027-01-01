@@ -6,6 +6,7 @@ import { Load, PageHeader, Panel, Risk, RiskDot, Skeleton } from "@/components/c
 import { Tip } from "@/components/ui/overlay";
 import { useBoundaries, useCells, useForecast, useHistory, useOverview, useRegions, useStats } from "@/hooks/queries";
 import { day, month, number, percent, period, position, RISK, stamp } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { inRange, useUi } from "@/store/ui";
 import type { Kpi } from "@/types";
@@ -23,6 +24,7 @@ const KPI_TARGET: Record<string, { to: string; cta: string }> = {
 };
 
 function KpiCard({ k, featured }: { k: Kpi; featured?: boolean }) {
+  const { t } = useT();
   const d = k.value != null && k.previous != null ? k.value - k.previous : null;
   const flat = d != null && Math.abs(d) < 10 ** -k.decimals / 2;
   const worse = d != null && !flat && (d > 0) === k.higher_is_worse;
@@ -40,29 +42,29 @@ function KpiCard({ k, featured }: { k: Kpi; featured?: boolean }) {
       <div>
         <div className="flex items-start justify-between gap-1.5">
           <h2 className={cn("text-xs font-semibold uppercase tracking-wider", featured ? "text-fire-text" : "text-subtle")}>
-            <Link to={dest.to} aria-label={`${k.label} — ${dest.cta}`} className="after:absolute after:inset-0 focus-visible:outline-none">
-              {k.label}
+            <Link to={dest.to} aria-label={`${t(k.label)} — ${dest.cta}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+              {t(k.label)}
             </Link>
           </h2>
-          <Tip text={<>{k.help}{k.trend_label && <span className="mt-1 block text-subtle">Trend: {k.trend_label}</span>}</>}>
-            <button type="button" aria-label={`About ${k.label}`} className="reach relative z-10 -mr-1 -mt-0.5 shrink-0 rounded-sm p-1 text-subtle transition-colors hover:text-foreground">
+          <Tip text={<>{k.help}{k.trend_label && <span className="mt-1 block text-subtle">{k.trend_label}</span>}</>}>
+            <button type="button" aria-label={t(k.label)} className="reach relative z-10 -mr-1 -mt-0.5 shrink-0 rounded-sm p-1 text-subtle transition-colors hover:text-foreground">
               <Info className="size-3.5" />
             </button>
           </Tip>
         </div>
         <p className={cn("num font-hero mt-2 font-bold leading-none tracking-tight", featured ? "text-3xl xl:text-[34px]" : "text-2xl xl:text-[26px]")}>
-          {k.value == null ? <span className="font-sans text-base font-medium text-subtle">Not checked yet</span> : number(k.value, k.decimals)}
+          {k.value == null ? <span className="font-sans text-base font-medium text-subtle">{t("Not checked yet")}</span> : number(k.value, k.decimals)}
           {k.value != null && k.unit && <span className="ml-1.5 font-sans text-xs font-medium tracking-normal text-subtle">{k.unit}</span>}
         </p>
         <p className={cn("num mt-2 flex items-start gap-1 text-xs font-medium [&_svg]:mt-0.5", d == null || flat ? "text-subtle" : worse ? "text-danger-text" : "text-success-text")}>
           {d == null ? (
-            k.code === "sources" ? (k.value != null ? "Latest check" : "Waiting for first check") : "No earlier baseline"
+            k.code === "sources" ? (k.value != null ? t("Latest check") : t("Waiting for first check")) : t("No earlier baseline")
           ) : (
             <>
               <Icon className="size-3.5 shrink-0" />
               <span>
                 {pct != null ? percent(pct, pct < 0.1 ? 1 : 0) : number(Math.abs(d), k.decimals)}{" "}
-                <span className="font-normal text-subtle">vs {k.previous_label}</span>
+                <span className="font-normal text-subtle">vs {t(k.previous_label)}</span>
               </span>
             </>
           )}
@@ -81,6 +83,7 @@ function KpiCard({ k, featured }: { k: Kpi; featured?: boolean }) {
 
 export default function Overview() {
   const o = useOverview(), { range, focus } = useUi(), go = useNavigate(), regions = useRegions().data, world = useBoundaries();
+  const { t } = useT();
   const f = useMemo(() => ({ date_from: range.from, date_to: range.to }), [range]);
   const stats = useStats(f), history = useHistory(), cells = useCells(), forecast = useForecast();
   const rows = useMemo(() => inRange(history.data?.rows ?? [], range), [history.data, range]);
@@ -126,10 +129,10 @@ export default function Overview() {
 
   return (
     <div>
-      <PageHeader title="Global Wildfire Intelligence" description="Monitor, analyze, and predict wildfire activity across the globe.">
+      <PageHeader title={t("Global Wildfire Intelligence")} description={t("Monitor, analyze, and predict wildfire activity across the globe.")}>
         <dl className="text-sm md:text-right short:flex short:gap-5">
-          <div className="flex items-baseline gap-2 md:justify-end"><dt className="text-xs font-medium uppercase tracking-wide text-subtle">Latest detection</dt><dd className="code">{stamp(o.data?.latest_detection)}</dd></div>
-          <div className="flex items-baseline gap-2 max-md:hidden md:justify-end"><dt className="text-xs font-medium uppercase tracking-wide text-subtle">Data updated</dt><dd className="code">{stamp(o.data?.last_update)}</dd></div>
+          <div className="flex items-baseline gap-2 md:justify-end"><dt className="text-xs font-medium uppercase tracking-wide text-subtle">{t("Latest detection")}</dt><dd className="code">{stamp(o.data?.latest_detection)}</dd></div>
+          <div className="flex items-baseline gap-2 max-md:hidden md:justify-end"><dt className="text-xs font-medium uppercase tracking-wide text-subtle">{t("Data updated")}</dt><dd className="code">{stamp(o.data?.last_update)}</dd></div>
         </dl>
       </PageHeader>
 
@@ -160,8 +163,8 @@ export default function Overview() {
         </Panel>
 
         <Panel
-          title={`Predicted risk${o.data?.forecast_period ? `, ${month(o.data.forecast_period)}` : ""}`}
-          note="600 sample cells worldwide"
+          title={`${t("Predicted risk")}${o.data?.forecast_period ? `, ${month(o.data.forecast_period)}` : ""}`}
+          note={t("600 sample cells worldwide")}
           className="short:max-lg:h-[calc(100dvh-96px)] short:max-lg:min-h-[220px] short:max-lg:overflow-y-auto"
         >
           {!total ? (
@@ -170,13 +173,13 @@ export default function Overview() {
             <>
               <div className="flex h-3.5 gap-[2px] overflow-hidden rounded-sm">
                 {levels.map((n, i) => (
-                  <span key={i} title={`${RISK[i]}: ${n} cells`} style={{ flexGrow: n, minWidth: n ? 4 : 0, background: `var(--risk-${i})` }} />
+                  <span key={i} title={`${t(RISK[i])}: ${n}`} style={{ flexGrow: n, minWidth: n ? 4 : 0, background: `var(--risk-${i})` }} />
                 ))}
               </div>
               <ul className="num mt-2.5 text-sm">
                 {levels.map((n, i) => (
                   <li key={i} className="flex items-center gap-2 py-1">
-                    <RiskDot level={i} />{RISK[i]}
+                    <RiskDot level={i} />{t(RISK[i])}
                     <span className="ml-auto font-semibold">{n}</span>
                     <span className="w-14 text-right text-subtle">{percent(n / total, 1)}</span>
                   </li>
@@ -184,7 +187,7 @@ export default function Overview() {
               </ul>
             </>
           )}
-          <h3 className="mb-1 mt-4 text-xs font-semibold uppercase tracking-wider text-subtle">Cells above Low, by target month</h3>
+          <h3 className="mb-1 mt-4 text-xs font-semibold uppercase tracking-wider text-subtle">{t("Cells above Low, by target month")}</h3>
           <Load q={forecast} kind="chart" height={112}>
             {() => (
               <Chart
@@ -195,7 +198,7 @@ export default function Overview() {
               />
             )}
           </Load>
-          <h3 className="mb-1 mt-4 text-xs font-semibold uppercase tracking-wider text-subtle">Highest predicted cells</h3>
+          <h3 className="mb-1 mt-4 text-xs font-semibold uppercase tracking-wider text-subtle">{t("Highest predicted cells")}</h3>
           <Load q={cells} kind="table" height={108}>
             {(d) => (
               <ul className="text-sm">
@@ -215,34 +218,34 @@ export default function Overview() {
 
       {/* Analytical Charts Grid */}
       <div className="mt-4 grid gap-4 lg:grid-cols-12 short:mt-3 short:gap-3">
-        <Panel title="Fire activity over time" note={`${o.data?.sensor ?? "Satellite"} on sample cells, by month`} className="lg:col-span-7">
+        <Panel title={t("Fire activity over time")} note={`${o.data?.sensor ?? "Satellite"}`} className="lg:col-span-7">
           <Load q={history} kind="chart" height={250}>
             {() =>
               rows.length ? (
                 <Chart
                   option={timeline}
                   height={250}
-                  label="Monthly fire density"
+                  label={t("Fire activity over time")}
                   summary={latestDensity ? `Latest recorded period ${month(latestDensity.period)} had a fire density of ${number(latestDensity.fire_density, 1)} pixels per 1,000 square kilometres.` : undefined}
                 />
               ) : (
-                <p className="py-16 text-center text-subtle">No months fall inside the selected date range.</p>
+                <p className="py-16 text-center text-subtle">{t("No months fall inside the selected date range.")}</p>
               )
             }
           </Load>
         </Panel>
-        <Panel title="Detections by hour" note="VIIRS, UTC, last two stored days" className="lg:col-span-5">
-          <Load q={stats} kind="chart" height={250} empty={(d) => !d.total && <p className="py-16 text-center text-subtle">No detections in the selected date range.</p>}>
-            {() => <Chart option={hourly} height={250} label="Detections per hour" summary={stats.data ? `Total of ${number(stats.data.total)} detections across the selected window.` : undefined} />}
+        <Panel title={t("Detections by hour")} note={t("VIIRS, UTC, last two stored days")} className="lg:col-span-5">
+          <Load q={stats} kind="chart" height={250} empty={(d) => !d.total && <p className="py-16 text-center text-subtle">{t("No detections in the selected date range.")}</p>}>
+            {() => <Chart option={hourly} height={250} label={t("Detections by hour")} summary={stats.data ? `Total of ${number(stats.data.total)} detections across the selected window.` : undefined} />}
           </Load>
         </Panel>
-        <Panel title="Detections by country" note="Ten countries with the most detections" className="lg:col-span-6">
-          <Load q={stats} kind="chart" height={310} empty={(d) => !d.total && <p className="py-16 text-center text-subtle">No detections in the selected date range.</p>}>
+        <Panel title={t("Detections by country")} note={t("Ten countries with the most detections")} className="lg:col-span-6">
+          <Load q={stats} kind="chart" height={310} empty={(d) => !d.total && <p className="py-16 text-center text-subtle">{t("No detections in the selected date range.")}</p>}>
             {() => (
               <Chart
                 option={countries}
                 height={310}
-                label="Detections by country"
+                label={t("Detections by country")}
                 summary={topCountry ? `${topCountry.name} leads with ${number(topCountry.count)} detections and ${number(topCountry.frp)} megawatts total radiative power.` : undefined}
                 onSelect={(e) => {
                   const c = [...stats.data!.countries.slice(0, 10)].reverse()[e.dataIndex];
@@ -252,9 +255,9 @@ export default function Overview() {
             )}
           </Load>
         </Panel>
-        <Panel title={compare ? `${compare.name} compared with earlier years` : "Historical comparison"} note="Fire pixels per 1,000 km² of vegetation, same month" className="lg:col-span-6">
+        <Panel title={compare ? `${compare.name} — ${t("Historical comparison")}` : t("Historical comparison")} note={t("Fire pixels per 1,000 km² of vegetation, same month")} className="lg:col-span-6">
           <Load q={history} kind="chart" height={310}>
-            {() => <Chart option={historical} height={310} label="Same month in earlier years" />}
+            {() => <Chart option={historical} height={310} label={t("Historical comparison")} />}
           </Load>
         </Panel>
       </div>

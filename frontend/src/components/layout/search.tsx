@@ -6,6 +6,7 @@ import { Dialog, DialogContent } from "@/components/ui/overlay";
 import { useRegions } from "@/hooks/queries";
 import { get } from "@/lib/api";
 import { number, position, stamp } from "@/lib/format";
+import { useT } from "@/lib/i18n";
 import { cn, parseCoordinates } from "@/lib/utils";
 import { useUi } from "@/store/ui";
 import type { HotspotPage } from "@/types";
@@ -23,6 +24,7 @@ interface RowItem {
 
 export function SearchDialog() {
   const { search, setSearch, setFocus, recentSearches, addRecentSearch, clearRecentSearches } = useUi();
+  const { t: tr } = useT();
   const go = useNavigate(), regions = useRegions(), nav = useNav(), [q, setQ] = useState(""), [i, setI] = useState(0);
   const t = q.trim().toLowerCase(), id = /^(?:(?:n20|n21|n)-\d{8}-)?\d{1,9}$/i.test(t);
   const hot = useQuery({ queryKey: ["search", t], enabled: search && id, queryFn: ({ signal }) => get<HotspotPage>("/hotspots", { q: t, page_size: 5 }, signal) });
@@ -123,7 +125,7 @@ export function SearchDialog() {
 
   return (
     <Dialog open={search} onOpenChange={setSearch}>
-      <DialogContent title="Quick jump & search" description="Country name, ISO code, hotspot ID, coordinates or page" className="top-[10dvh] w-[min(94vw,600px)] translate-y-0">
+      <DialogContent title={tr("Quick jump & search")} description={tr("Country name, ISO code, hotspot ID, coordinates or page")} className="top-[10dvh] w-[min(94vw,600px)] translate-y-0">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-subtle" />
           <input
@@ -155,10 +157,10 @@ export function SearchDialog() {
               <div key={r.key}>
                 {showHeader && (
                   <div className="flex items-center justify-between px-3 pb-1 pt-2.5 first:pt-1">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-subtle">{r.group}</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-subtle">{tr(r.group)}</span>
                     {r.group === "Recent" && (
                       <button type="button" onClick={clearRecentSearches} className="text-xs font-medium text-subtle hover:text-foreground hover:underline">
-                        Clear
+                        {tr("Clear")}
                       </button>
                     )}
                   </div>
@@ -172,7 +174,7 @@ export function SearchDialog() {
                 >
                   <r.icon className={cn("size-4 shrink-0", k === i ? "text-primary" : "text-subtle")} />
                   <span className="min-w-0 grow">
-                    <span className="block truncate text-sm font-medium">{r.title}</span>
+                    <span className="block truncate text-sm font-medium">{r.group === "Pages" ? tr(r.title) : r.title}</span>
                     <span className="block truncate text-xs text-subtle">{r.note}</span>
                   </span>
                   {k === i && <CornerDownLeft className="size-4 text-subtle max-md:hidden" />}
@@ -182,7 +184,7 @@ export function SearchDialog() {
           })}
           {!rows.length && (
             <p className="px-3 py-8 text-center text-sm text-subtle">
-              {hot.isFetching ? "Searching detections..." : "No matching country, hotspot ID, or page. Try coordinates like -2.5, 113.9."}
+              {hot.isFetching ? tr("Searching detections...") : tr("No matching country, hotspot ID, or page. Try coordinates like -2.5, 113.9.")}
             </p>
           )}
         </div>
