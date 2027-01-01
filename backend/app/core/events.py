@@ -43,6 +43,9 @@ hub = Hub()
 
 def record(service: str, event: str, severity: str = "info", status: str = "ok") -> None:
     getattr(logger, severity if severity != "info" else "info")("%s | %s | %s", service, status, event)
+    # The event list is public. Technical details of an error stay in the server log above.
+    if severity == "error":
+        event = event.split(":", 1)[0].strip().rstrip(".") + ". Details are in the server log."
     try:
         with SessionLocal() as db:
             row = SystemLog(service=service, event=event[:1000], severity=severity, status=status)
